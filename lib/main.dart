@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app/router.dart';
+import 'core/core.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await AppPrefs.open();
+
+  runApp(
+    // ProviderScope makes Riverpod providers (Dio, token storage, router, ...)
+    // available to every screen.
+    ProviderScope(
+      overrides: [appPrefsProvider.overrideWithValue(prefs)],
+      child: const FoodDashApp(),
+    ),
+  );
+}
+
+/// Root widget. Which screen is shown is decided by the router
+/// (see app/router.dart), based on the login state.
+class FoodDashApp extends ConsumerWidget {
+  const FoodDashApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
+      title: AppConfig.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
+      routerConfig: ref.watch(routerProvider),
+    );
+  }
+}
