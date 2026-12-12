@@ -1,0 +1,1057 @@
+openapi: 3.0.3
+info:
+  title: Food Delivery API
+  version: 1.0.0
+paths:
+  /:
+    get:
+      operationId: root_list
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todoserializer'
+          description: ''
+    post:
+      operationId: root_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Todoserializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Todoserializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Todoserializer'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todoserializer'
+          description: ''
+  /{id}:
+    get:
+      operationId: root_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todoserializer'
+          description: ''
+    put:
+      operationId: root_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Todoserializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Todoserializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Todoserializer'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todoserializer'
+          description: ''
+    patch:
+      operationId: root_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTodoserializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTodoserializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTodoserializer'
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todoserializer'
+          description: ''
+    delete:
+      operationId: root_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/logout/:
+    post:
+      operationId: api_v1_auth_logout_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Logout'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/send-otp/:
+    post:
+      operationId: api_v1_auth_send_otp_create
+      description: 'Step 1 of login AND signup: send a code to the phone number.'
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendOTP'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendOTP'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendOTP'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OTPSent'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: api_v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/auth/verify-otp/:
+    post:
+      operationId: api_v1_auth_verify_otp_create
+      description: 'Step 2: verify the code. Creates the account if the number is
+        new (that is the signup).'
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/categories/:
+    get:
+      operationId: api_v1_categories_list
+      description: All active categories, in display order. Not paginated.
+      tags:
+      - Catalog
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/home/:
+    get:
+      operationId: api_v1_home_retrieve
+      description: Everything the home screen needs, in one call.
+      tags:
+      - Catalog
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Home'
+          description: ''
+  /api/v1/restaurants/:
+    get:
+      operationId: api_v1_restaurants_list
+      description: Active restaurants, with search, filters, ordering and pages.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Category slug, e.g. `noodles`.
+      - in: query
+        name: is_featured
+        schema:
+          type: boolean
+      - in: query
+        name: is_open
+        schema:
+          type: boolean
+      - in: query
+        name: is_pure_veg
+        schema:
+          type: boolean
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          enum:
+          - -rating
+          - delivery_fee
+          - delivery_time_min
+          - name
+          - rating
+        description: 'Default: featured first, then highest rating, then name.'
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results per page (default 10, max 50).
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Matches restaurant name, area, category name or menu item name.
+      tags:
+      - Catalog
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRestaurantListList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: 'Invalid filter, e.g. `{"is_open": ["Must be a valid boolean."]}`'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+          description: That page does not exist.
+  /api/v1/restaurants/{id}/:
+    get:
+      operationId: api_v1_restaurants_retrieve
+      description: One restaurant with its full menu. Sold-out dishes are included
+        (is_available = false).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Catalog
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestaurantDetail'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+          description: ''
+  /api/v1/users/me/:
+    get:
+      operationId: api_v1_users_me_retrieve
+      description: The logged-in user's own profile.
+      tags:
+      - Profile
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: api_v1_users_me_partial_update
+      description: The logged-in user's own profile.
+      tags:
+      - Profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserUpdate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    delete:
+      operationId: api_v1_users_me_destroy
+      description: Account deletion (required by Play Store / App Store).
+      tags:
+      - Profile
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    AuthResponse:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        is_new_user:
+          type: boolean
+          description: True when the profile (name) still has to be filled in.
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - access
+      - is_new_user
+      - refresh
+      - user
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+      required:
+      - id
+      - image
+      - name
+      - slug
+    CategoryShort:
+      type: object
+      description: 'Category inside a restaurant: no image needed there.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - id
+      - name
+      - slug
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+        code:
+          type: string
+        retry_after:
+          type: integer
+      required:
+      - detail
+    Home:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+          readOnly: true
+        recommended:
+          type: array
+          items:
+            $ref: '#/components/schemas/RestaurantList'
+          readOnly: true
+        popular_dishes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PopularDish'
+          readOnly: true
+      required:
+      - categories
+      - popular_dishes
+      - recommended
+    Logout:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    MenuItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        section:
+          type: string
+          readOnly: true
+          description: For example "Starters" or "Main course".
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        is_veg:
+          type: boolean
+          readOnly: true
+        is_bestseller:
+          type: boolean
+          readOnly: true
+        is_available:
+          type: boolean
+          readOnly: true
+          description: Untick for "sold out". The app still shows the dish.
+      required:
+      - description
+      - id
+      - image
+      - is_available
+      - is_bestseller
+      - is_veg
+      - name
+      - price
+      - section
+    NotFound:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    OTPSent:
+      type: object
+      properties:
+        detail:
+          type: string
+        resend_after:
+          type: integer
+        expires_in:
+          type: integer
+        dev_otp:
+          type: string
+          description: 'Development only (DEBUG=True): the code itself.'
+      required:
+      - detail
+      - expires_in
+      - resend_after
+    PaginatedRestaurantListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RestaurantList'
+    PatchedTodoserializer:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 50
+        desc:
+          type: string
+          maxLength: 200
+        isDone:
+          type: boolean
+        date:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedUserUpdate:
+      type: object
+      description: 'What the app may change: name and email only. Phone and role are
+        never editable here.'
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          minLength: 2
+        email:
+          nullable: true
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+    PopularDish:
+      type: object
+      description: A dish plus the restaurant it belongs to.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        section:
+          type: string
+          readOnly: true
+          description: For example "Starters" or "Main course".
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        is_veg:
+          type: boolean
+          readOnly: true
+        is_bestseller:
+          type: boolean
+          readOnly: true
+        is_available:
+          type: boolean
+          readOnly: true
+          description: Untick for "sold out". The app still shows the dish.
+        restaurant:
+          allOf:
+          - $ref: '#/components/schemas/RestaurantShort'
+          readOnly: true
+      required:
+      - description
+      - id
+      - image
+      - is_available
+      - is_bestseller
+      - is_veg
+      - name
+      - price
+      - restaurant
+      - section
+    RestaurantDetail:
+      type: object
+      description: Everything from the list, plus the address and the menu.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        cover_image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        logo:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryShort'
+          readOnly: true
+        rating:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,1})?$
+          readOnly: true
+        rating_count:
+          type: integer
+          readOnly: true
+        delivery_time_min:
+          type: integer
+          readOnly: true
+          description: Minutes
+        delivery_time_max:
+          type: integer
+          readOnly: true
+          description: Minutes
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        min_order_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        is_open:
+          type: boolean
+          readOnly: true
+          description: Manual switch for now. Opening hours come later.
+        is_pure_veg:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+          readOnly: true
+          description: Shown in the "Recommended" row on the home screen.
+        area:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          readOnly: true
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          readOnly: true
+          nullable: true
+        menu:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItem'
+          readOnly: true
+      required:
+      - address
+      - area
+      - categories
+      - city
+      - cover_image
+      - delivery_fee
+      - delivery_time_max
+      - delivery_time_min
+      - description
+      - id
+      - is_featured
+      - is_open
+      - is_pure_veg
+      - latitude
+      - logo
+      - longitude
+      - menu
+      - min_order_amount
+      - name
+      - rating
+      - rating_count
+      - slug
+    RestaurantList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        cover_image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        logo:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryShort'
+          readOnly: true
+        rating:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,1})?$
+          readOnly: true
+        rating_count:
+          type: integer
+          readOnly: true
+        delivery_time_min:
+          type: integer
+          readOnly: true
+          description: Minutes
+        delivery_time_max:
+          type: integer
+          readOnly: true
+          description: Minutes
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        min_order_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        is_open:
+          type: boolean
+          readOnly: true
+          description: Manual switch for now. Opening hours come later.
+        is_pure_veg:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+          readOnly: true
+          description: Shown in the "Recommended" row on the home screen.
+        area:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          readOnly: true
+      required:
+      - area
+      - categories
+      - city
+      - cover_image
+      - delivery_fee
+      - delivery_time_max
+      - delivery_time_min
+      - id
+      - is_featured
+      - is_open
+      - is_pure_veg
+      - logo
+      - min_order_amount
+      - name
+      - rating
+      - rating_count
+      - slug
+    RestaurantShort:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - name
+    RoleEnum:
+      enum:
+      - customer
+      - rider
+      - restaurant
+      - admin
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `rider` - Rider
+        * `restaurant` - Restaurant
+        * `admin` - Admin
+    SendOTP:
+      type: object
+      properties:
+        phone:
+          type: string
+      required:
+      - phone
+    Todoserializer:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 50
+        desc:
+          type: string
+          maxLength: 200
+        isDone:
+          type: boolean
+        date:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date
+      - desc
+      - id
+      - title
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        profile_completed:
+          type: boolean
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - id
+      - name
+      - phone
+      - profile_completed
+      - role
+    VerifyOTP:
+      type: object
+      properties:
+        phone:
+          type: string
+        otp:
+          type: string
+          pattern: ^\d{6}$
+      required:
+      - otp
+      - phone
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
