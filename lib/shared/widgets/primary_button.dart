@@ -69,7 +69,8 @@ class PrimaryButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(effectiveRadius),
           ),
         ),
-        child: _buildChild(context),
+        // FittedBox: smaller instead of cut off when there is no room.
+        child: FittedBox(fit: BoxFit.scaleDown, child: _buildChild(context)),
       ),
     );
   }

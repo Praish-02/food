@@ -50,7 +50,11 @@ class SecondaryButton extends StatelessWidget {
                 BorderRadius.circular(borderRadius ?? AppSpacing.radiusMd),
           ),
         ),
-        child: _buildChild(effectiveColor, enabled),
+        // FittedBox: smaller instead of cut off when there is no room.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: _buildChild(effectiveColor, enabled),
+        ),
       ),
     );
   }
