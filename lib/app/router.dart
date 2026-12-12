@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../core/storage/app_prefs.dart';
 import '../dev/theme_showcase.dart';
+import '../features/addresses/presentation/address_form_screen.dart';
+import '../features/addresses/presentation/address_list_screen.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/login_screen.dart';
@@ -29,10 +31,14 @@ const _entryRoutes = {
 };
 
 /// Screens that need a login. Guests are sent to the login screen first.
-/// Add checkout, orders and addresses here when they exist.
+/// On the right is the screen that opens after that: for the addresses it is
+/// the profile, so that there is a screen to go back to.
+/// Add checkout and orders here when they exist.
 const _protectedRoutes = {
-  AppRoutes.profile,
-  AppRoutes.profileSetup,
+  AppRoutes.profile: AppRoutes.profile,
+  AppRoutes.profileSetup: AppRoutes.profileSetup,
+  AppRoutes.addresses: AppRoutes.profile,
+  AppRoutes.addressForm: AppRoutes.profile,
 };
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -120,6 +126,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           restaurantId: int.tryParse(state.pathParameters['id']!) ?? 0,
         ),
       ),
+      GoRoute(
+        path: AppRoutes.addresses,
+        builder: (_, _) => const AddressListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.addressForm,
+        builder: (_, state) => AddressFormScreen(
+          addressId: int.tryParse(state.uri.queryParameters['id'] ?? ''),
+        ),
+      ),
       if (kDebugMode)
         GoRoute(
           path: AppRoutes.devTheme,
@@ -165,11 +181,8 @@ String? _redirect(AuthState auth, AppPrefs prefs, GoRouterState state) {
   }
   // Guests can browse right away. They log in from the Profile tab.
   if (location == AppRoutes.splash) return AppRoutes.home;
-  if (_protectedRoutes.contains(location)) {
-    // Remember the screen, so the user lands there after logging in.
-    return AppRoutes.loginThen(location);
-  }
-  return null;
+  final afterLogin = _protectedRoutes[location];
+  return afterLogin == null ? null : AppRoutes.loginThen(afterLogin);
 }
 
 /// Only in-app screens that make sense after a login.

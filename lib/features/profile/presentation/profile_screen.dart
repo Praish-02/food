@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/routes.dart';
 import '../../../core/core.dart';
 import '../../../shared/shared.dart';
 import '../../auth/application/auth_controller.dart';
@@ -74,6 +76,12 @@ class ProfileScreen extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.badge_outlined),
                   title: Text('Role: ${user.role}'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.location_on_outlined),
+                  title: const Text(AppStrings.savedAddresses),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(AppRoutes.addresses),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 SecondaryButton(

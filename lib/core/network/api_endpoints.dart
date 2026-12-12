@@ -16,6 +16,9 @@ class ApiEndpoints {
   // ─── Addresses ──────────────────────────────────────────────────
   static const String addresses = '/addresses/';
 
+  /// One address, to change or delete it.
+  static String address(int id) => '/addresses/$id/';
+
   // ─── Catalog (public: guests may call these) ────────────────────
   static const String home = '/home/';
   static const String categories = '/categories/';

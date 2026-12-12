@@ -19,11 +19,19 @@ class AppRoutes {
   /// Pattern for the router. To open a restaurant use [restaurant].
   static const String restaurantPattern = '/restaurant/:id';
 
+  static const String addresses = '/addresses';
+
+  /// For a new address. To change one use [editAddress].
+  static const String addressForm = '/addresses/form';
+
   /// Debug builds only.
   static const String devTheme = '/dev/theme';
 
   /// One restaurant: /restaurant/3
   static String restaurant(int id) => '/restaurant/$id';
+
+  /// The address form, filled in: /addresses/form?id=2
+  static String editAddress(int id) => '$addressForm?id=$id';
 
   /// The restaurant list with filters already set, for example
   /// /restaurants?category=noodles&open=true

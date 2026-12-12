@@ -180,6 +180,44 @@ class AppStrings {
   static const String confirm = 'Confirm';
   static const String cancel = 'Cancel';
 
+  // ─── Addresses ──────────────────────────────────────────────────
+  static const String addressHome = 'Home';
+  static const String addressWork = 'Work';
+  static const String addressOther = 'Other';
+  static const String defaultAddress = 'Default';
+  static const String makeDefault = 'Make default';
+  static const String edit = 'Edit';
+  static const String delete = 'Delete';
+  static const String noAddresses = 'No saved addresses';
+  static const String noAddressesSubtitle =
+      'Add an address, so we know where to bring your food.';
+  static const String addressSaved = 'Address saved';
+  static const String addressDeleted = 'Address deleted';
+  static const String defaultChanged = 'Default address changed';
+  static const String deleteAddressTitle = 'Delete this address?';
+  static const String addressGone = 'This address was already deleted.';
+  static const String editAddress = 'Edit Address';
+  static const String saveAddress = 'Save Address';
+  static const String houseLabel = 'Flat or house number, building';
+  static const String houseHint = 'e.g. Flat 12, Shanti Niwas';
+  static const String houseRequired = 'Enter the flat or house number';
+  static const String areaLabel = 'Street, area or colony';
+  static const String areaHint = 'e.g. Main Market Road';
+  static const String areaRequired = 'Enter the street or area';
+  static const String landmarkLabel = 'Landmark (optional)';
+  static const String landmarkHint = 'e.g. Near SBI Bank';
+  static const String cityLabel = 'City or town';
+  static const String cityHint = 'e.g. Robertsganj';
+  static const String cityRequired = 'Enter the city or town';
+  static const String pincodeLabel = 'Pincode';
+  static const String pincodeHint = 'e.g. 231216';
+  static const String invalidPincode = 'Enter a 6-digit pincode';
+  static const String contactTitle = 'Who should the rider call?';
+  static const String contactNameLabel = 'Name';
+  static const String contactNameRequired = 'Enter a name';
+  static const String contactPhoneLabel = 'Phone number';
+  static const String useAsDefault = 'Use as my default address';
+
   // ─── States ─────────────────────────────────────────────────────
   static const String loading = 'Loading...';
   static const String retry = 'Retry';
