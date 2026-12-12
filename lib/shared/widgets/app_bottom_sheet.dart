@@ -13,6 +13,7 @@ Future<T?> showAppBottomSheet<T>({
 }) {
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true, // also covers the bottom navigation bar
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     isScrollControlled: isScrollControlled,

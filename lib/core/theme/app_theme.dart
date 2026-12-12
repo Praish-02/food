@@ -192,6 +192,7 @@ class AppTheme {
         labelStyle: GoogleFonts.poppins(
           fontSize: 13,
           fontWeight: FontWeight.w500,
+          color: AppColors.textPrimaryLight,
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
