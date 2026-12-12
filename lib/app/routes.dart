@@ -1,3 +1,5 @@
+import '../features/catalog/data/restaurant_query.dart';
+
 /// Every screen's address. Use these instead of typing paths.
 class AppRoutes {
   AppRoutes._();
@@ -24,18 +26,34 @@ class AppRoutes {
   static String restaurant(int id) => '/restaurant/$id';
 
   /// The restaurant list with filters already set, for example
-  /// /restaurants?category=noodles
-  static String restaurantsWith({
-    String? categorySlug,
-    String? search,
-    bool isFeatured = false,
-  }) {
+  /// /restaurants?category=noodles&open=true
+  static String restaurantsWith(RestaurantQuery query) {
     final parameters = {
-      'category': ?categorySlug,
-      'q': ?search,
-      if (isFeatured) 'featured': 'true',
+      if (query.search.isNotEmpty) 'q': query.search,
+      if (query.categorySlug.isNotEmpty) 'category': query.categorySlug,
+      if (query.isOpen) 'open': 'true',
+      if (query.isPureVeg) 'veg': 'true',
+      if (query.isFeatured) 'featured': 'true',
+      if (query.ordering != RestaurantOrdering.standard)
+        'sort': query.ordering.name,
     };
+    if (parameters.isEmpty) return restaurants;
     return Uri(path: restaurants, queryParameters: parameters).toString();
+  }
+
+  /// The opposite of [restaurantsWith]: reads the filters from an address.
+  /// Anything unknown is ignored.
+  static RestaurantQuery restaurantQueryFrom(Uri address) {
+    final parameters = address.queryParameters;
+    return RestaurantQuery(
+      search: parameters['q'] ?? '',
+      categorySlug: parameters['category'] ?? '',
+      isOpen: parameters['open'] == 'true',
+      isPureVeg: parameters['veg'] == 'true',
+      isFeatured: parameters['featured'] == 'true',
+      ordering: RestaurantOrdering.values.asNameMap()[parameters['sort']] ??
+          RestaurantOrdering.standard,
+    );
   }
 
   /// The login screen, which continues to [from] afterwards.

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food/core/core.dart';
 import 'package:food/features/auth/presentation/login_screen.dart';
+import 'package:food/features/catalog/data/restaurant_query.dart';
 import 'package:food/features/home/presentation/home_screen.dart';
 import 'package:food/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:food/features/profile/presentation/profile_screen.dart';
@@ -32,6 +33,7 @@ void main() {
             'recommended': [restaurantJson(coverImage: null)],
             'popular_dishes': [popularDishJson(restaurantId: 8)],
           }),
+        ApiEndpoints.restaurants => FakeServer.json(pageJson([1])),
         ApiEndpoints.userMe => FakeServer.json(userJson),
         ApiEndpoints.sendOtp => FakeServer.json({
             'detail': 'OTP sent.',
@@ -134,23 +136,24 @@ void main() {
   });
 
   group('from Home', () {
-    RestaurantListScreen list(WidgetTester tester) =>
-        tester.widget(find.byType(RestaurantListScreen));
+    RestaurantQuery query(WidgetTester tester) => tester
+        .widget<RestaurantListScreen>(find.byType(RestaurantListScreen))
+        .query;
 
     testWidgets('a category opens the filtered list', (tester) async {
       await tester.pumpApp(server);
       await tester.scrollAndTap(find.text('Noodles'));
-      expect(list(tester).categorySlug, 'noodles');
+      expect(query(tester), const RestaurantQuery(categorySlug: 'noodles'));
 
       // Tapping the Search tab again clears the filter.
       await openTab(tester, AppStrings.search);
-      expect(list(tester).categorySlug, '');
+      expect(query(tester), const RestaurantQuery());
     });
 
     testWidgets('"See all" opens the featured list', (tester) async {
       await tester.pumpApp(server);
       await tester.scrollAndTap(find.text(AppStrings.seeAll));
-      expect(list(tester).isFeatured, isTrue);
+      expect(query(tester), const RestaurantQuery(isFeatured: true));
     });
 
     testWidgets('the search bar opens the Search tab', (tester) async {

@@ -19,6 +19,7 @@ Json restaurantJson({
     {'id': 1, 'name': 'Noodles', 'slug': 'noodles'},
   ],
   bool isOpen = true,
+  bool isPureVeg = false,
 }) =>
     {
       'id': id,
@@ -34,7 +35,7 @@ Json restaurantJson({
       'delivery_fee': '20.00',
       'min_order_amount': '100.00',
       'is_open': isOpen,
-      'is_pure_veg': false,
+      'is_pure_veg': isPureVeg,
       'is_featured': true,
       'area': 'Obra',
       'city': 'Sonbhadra',

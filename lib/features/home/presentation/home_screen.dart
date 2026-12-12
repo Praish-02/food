@@ -10,6 +10,7 @@ import '../../auth/application/auth_controller.dart';
 import '../../cart/application/cart_providers.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/data/home_data.dart';
+import '../../catalog/data/restaurant_query.dart';
 import 'widgets/category_tile.dart';
 import 'widgets/home_skeleton.dart';
 import 'widgets/horizontal_row.dart';
@@ -179,7 +180,9 @@ class _HomeContent extends StatelessWidget {
                 CategoryTile(
                   category: category,
                   onTap: () => context.go(
-                    AppRoutes.restaurantsWith(categorySlug: category.slug),
+                    AppRoutes.restaurantsWith(
+                      RestaurantQuery(categorySlug: category.slug),
+                    ),
                   ),
                 ),
             ],
@@ -190,8 +193,9 @@ class _HomeContent extends StatelessWidget {
           SectionHeader(
             title: AppStrings.recommended,
             actionText: AppStrings.seeAll,
-            onAction: () =>
-                context.go(AppRoutes.restaurantsWith(isFeatured: true)),
+            onAction: () => context.go(
+              AppRoutes.restaurantsWith(const RestaurantQuery(isFeatured: true)),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           HorizontalRow(

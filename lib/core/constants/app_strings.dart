@@ -80,7 +80,19 @@ class AppStrings {
   static const String veg = 'Vegetarian';
   static const String nonVeg = 'Non-vegetarian';
   static const String pureVeg = 'Pure veg';
-  static const String restaurantsNextStep = 'Search is coming in the next step';
+  static const String openNow = 'Open now';
+  static const String clearSearch = 'Clear search';
+  static const String clearFilters = 'Clear filters';
+  static const String noRestaurants = 'No restaurants found';
+  static const String noRestaurantsSubtitle =
+      'Try another search or remove a filter.';
+  static const String sort = 'Sort';
+  static const String sortBy = 'Sort by';
+  static const String sortStandard = 'Recommended first';
+  static const String sortRating = 'Rating';
+  static const String sortDeliveryTime = 'Delivery time';
+  static const String sortDeliveryFee = 'Delivery fee';
+  static const String sortName = 'Name';
   static const String restaurantNextStep =
       'The restaurant page is coming in a later step';
   static const String addToCart = 'ADD';

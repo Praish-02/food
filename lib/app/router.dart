@@ -88,14 +88,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.restaurants,
-                builder: (_, state) {
-                  final parameters = state.uri.queryParameters;
-                  return RestaurantListScreen(
-                    categorySlug: parameters['category'] ?? '',
-                    search: parameters['q'] ?? '',
-                    isFeatured: parameters['featured'] == 'true',
-                  );
-                },
+                builder: (_, state) => RestaurantListScreen(
+                  query: AppRoutes.restaurantQueryFrom(state.uri),
+                ),
               ),
             ],
           ),
