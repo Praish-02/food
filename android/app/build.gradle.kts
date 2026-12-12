@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Notifications. Without this file from Firebase the app still works, only
+// without them. See NOTIFICATIONS.md in the docs of the backend.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.example.food"
     compileSdk = flutter.compileSdkVersion
