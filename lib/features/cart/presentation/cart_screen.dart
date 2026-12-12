@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/core.dart';
 import '../../../shared/shared.dart';
+import '../../addresses/application/address_controller.dart';
 import '../application/cart_check.dart';
 import '../application/cart_controller.dart';
 import '../data/cart.dart';
+import 'widgets/cart_address.dart';
 import 'widgets/cart_bill.dart';
 import 'widgets/cart_item_tile.dart';
 import 'widgets/cart_message.dart';
@@ -63,13 +65,15 @@ class CartScreen extends ConsumerWidget {
   }
 }
 
-/// The restaurant, its dishes and the bill.
+/// The restaurant, its dishes, the delivery address and the bill.
 class _CartContent extends ConsumerWidget {
   const _CartContent({required this.cart});
 
   final Cart cart;
 
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
+    // The address: only when it couldn't be loaded before.
+    if (ref.read(addressesProvider).hasError) ref.invalidate(addressesProvider);
     ref.invalidate(cartCheckProvider);
     try {
       await ref.read(cartCheckProvider.future);
@@ -137,6 +141,8 @@ class _CartContent extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          const CartAddress(),
           const SizedBox(height: AppSpacing.lg),
           if (pricesChanged) ...[
             const CartMessage(AppStrings.pricesChanged),
