@@ -59,6 +59,9 @@ class AppColors {
   // ─── Meaning ────────────────────────────────────────────────────
   static const Color success = Color(0xFF15803D);
   static const Color error = Color(0xFFDC2626);
+
+  /// [error] for small letters in dark mode, where the normal red is too dark.
+  static const Color errorTextDark = Color(0xFFF87171);
   static const Color info = Color(0xFF3498DB);
   static const Color vegGreen = Color(0xFF0F8A65);
   static const Color nonVegRed = Color(0xFFE23744);

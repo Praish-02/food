@@ -20,6 +20,7 @@ class AppTextField extends StatelessWidget {
     this.errorText,
     this.keyboardType,
     this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
     this.obscureText = false,
     this.readOnly = false,
     this.enabled = true,
@@ -47,6 +48,7 @@ class AppTextField extends StatelessWidget {
   final String? errorText;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final TextCapitalization textCapitalization;
   final bool obscureText;
   final bool readOnly;
   final bool enabled;
@@ -67,7 +69,9 @@ class AppTextField extends StatelessWidget {
   factory AppTextField.phone({
     Key? key,
     TextEditingController? controller,
+    String? label,
     String? errorText,
+    FormFieldValidator<String>? validator,
     ValueChanged<String>? onChanged,
     ValueChanged<String>? onSubmitted,
     bool autofocus = false,
@@ -75,15 +79,17 @@ class AppTextField extends StatelessWidget {
     return AppTextField(
       key: key,
       controller: controller,
+      label: label,
       hint: 'Phone number',
       errorText: errorText,
+      validator: validator,
       keyboardType: TextInputType.phone,
       textInputAction: TextInputAction.done,
       maxLength: 10,
       autofocus: autofocus,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      inputFormatters: [_PhoneNumberFormatter()],
       prefixWidget: Container(
         padding: const EdgeInsets.only(left: AppSpacing.lg, right: AppSpacing.sm),
         child: Text(
@@ -116,6 +122,7 @@ class AppTextField extends StatelessWidget {
           focusNode: focusNode,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
+          textCapitalization: textCapitalization,
           obscureText: obscureText,
           readOnly: readOnly,
           enabled: enabled,
@@ -154,6 +161,33 @@ class AppTextField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Keeps only the digits. A pasted or autofilled number often starts with +91
+/// or 0. That part goes too, because otherwise the last digits of the number
+/// would be cut off.
+class _PhoneNumberFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final value = FilteringTextInputFormatter.digitsOnly
+        .formatEditUpdate(oldValue, newValue);
+    final digits = value.text;
+    final String number;
+    if (digits.length == 12 && digits.startsWith('91')) {
+      number = digits.substring(2);
+    } else if (digits.length == 11 && digits.startsWith('0')) {
+      number = digits.substring(1);
+    } else {
+      return value;
+    }
+    return TextEditingValue(
+      text: number,
+      selection: TextSelection.collapsed(offset: number.length),
     );
   }
 }

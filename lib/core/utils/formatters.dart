@@ -19,6 +19,12 @@ String formatRatingCount(int count) =>
 String formatItemCount(int count) =>
     '$count ${count == 1 ? AppStrings.item : AppStrings.items}';
 
+/// "+91 98765 43210" instead of "+919876543210".
+String formatPhone(String phone) => phone.replaceFirstMapped(
+      RegExp(r'^\+91(\d{5})(\d{5})$'),
+      (match) => '+91 ${match[1]} ${match[2]}',
+    );
+
 /// "20-30 min", or "30 min" when both are the same.
 String formatDeliveryTime(int min, int max) =>
     '${min == max ? '$max' : '$min-$max'} ${AppStrings.deliveryTime}';

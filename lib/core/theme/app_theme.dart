@@ -135,7 +135,9 @@ class AppTheme {
         focusedBorder: fieldBorder(accent, 1.5),
         errorBorder: fieldBorder(AppColors.error, 1.5),
         focusedErrorBorder: fieldBorder(AppColors.error, 1.5),
-        errorStyle: AppTextStyles.bodySmall(color: AppColors.error),
+        errorStyle: AppTextStyles.bodySmall(
+          color: pick(AppColors.error, AppColors.errorTextDark),
+        ),
       ),
 
       // ── Chips ── an active chip is filled with the accent

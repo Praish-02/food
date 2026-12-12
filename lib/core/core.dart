@@ -19,3 +19,4 @@ export 'theme/app_theme.dart';
 export 'theme/theme_mode_controller.dart';
 export 'utils/formatters.dart';
 export 'utils/json_parsers.dart';
+export 'utils/validators.dart';

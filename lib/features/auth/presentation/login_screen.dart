@@ -32,7 +32,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _sendOtp() async {
     final phone = _phoneCtrl.text.trim();
-    if (!RegExp(r'^[6-9]\d{9}$').hasMatch(phone)) {
+    if (!isValidPhone(phone)) {
       setState(() => _error = AppStrings.invalidPhone);
       return;
     }
