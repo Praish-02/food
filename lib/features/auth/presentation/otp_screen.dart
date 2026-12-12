@@ -137,8 +137,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       height: 56,
       textStyle: AppTextStyles.headlineSmall(color: context.textPrimaryColor),
       decoration: BoxDecoration(
-        color: context.surfaceColor,
-        border: Border.all(color: context.dividerColor),
+        color: context.cardColor,
+        border: Border.all(color: context.borderColor),
         borderRadius: AppSpacing.borderRadiusMd,
       ),
     );
@@ -183,7 +183,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   autofocus: _devOtp == null,
                   defaultPinTheme: pinTheme,
                   focusedPinTheme: pinTheme.copyBorderWith(
-                    border: Border.all(color: AppColors.primary, width: 1.5),
+                    border: Border.all(color: context.accentColor, width: 1.5),
                   ),
                   errorPinTheme: pinTheme.copyBorderWith(
                     border: Border.all(color: AppColors.error),

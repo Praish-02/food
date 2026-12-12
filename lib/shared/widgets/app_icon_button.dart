@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/theme/app_text_styles.dart';
 
 /// Styled icon button with optional badge.
 class AppIconButton extends StatelessWidget {
@@ -20,6 +21,8 @@ class AppIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onPressed;
   final double size;
+
+  /// Null = the colour of the place it is in, e.g. white in an AppBar.
   final Color? color;
   final Color? backgroundColor;
   final int? badgeCount;
@@ -28,12 +31,18 @@ class AppIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final effectiveColor = color ??
-        (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight);
+    final count = badgeCount ?? 0;
 
-    Widget iconWidget = IconButton(
-      icon: Icon(icon, size: size, color: effectiveColor),
+    return IconButton(
+      icon: Badge(
+        isLabelVisible: count > 0,
+        label: Text(count > 9 ? '9+' : '$count'),
+        textStyle: AppTextStyles.badge(),
+        textColor: AppColors.onHighlight,
+        backgroundColor: AppColors.highlight,
+        child: Icon(icon, size: size),
+      ),
+      color: color,
       onPressed: onPressed,
       tooltip: tooltip,
       padding: padding ?? const EdgeInsets.all(AppSpacing.sm),
@@ -41,22 +50,5 @@ class AppIconButton extends StatelessWidget {
           ? IconButton.styleFrom(backgroundColor: backgroundColor)
           : null,
     );
-
-    if (badgeCount != null && badgeCount! > 0) {
-      iconWidget = Badge(
-        label: Text(
-          badgeCount! > 9 ? '9+' : '$badgeCount',
-          style: const TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            color: AppColors.white,
-          ),
-        ),
-        backgroundColor: AppColors.primary,
-        child: iconWidget,
-      );
-    }
-
-    return iconWidget;
   }
 }

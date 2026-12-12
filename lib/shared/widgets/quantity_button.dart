@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_text_styles.dart';
+import 'pressable_card.dart';
 
 /// +/- quantity control used on menu items and the cart screen.
 class QuantityButton extends StatelessWidget {
@@ -39,11 +39,11 @@ class QuantityButton extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: context.accentColor,
         borderRadius: AppSpacing.borderRadiusSm,
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withAlpha(40),
+            color: context.accentColor.withAlpha(40),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -68,7 +68,7 @@ class QuantityButton extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               '$quantity',
-              style: AppTextStyles.labelLarge(color: AppColors.white),
+              style: AppTextStyles.labelLarge(color: context.onAccentColor),
             ),
           ),
 
@@ -98,30 +98,41 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isEnabled = onPressed != null;
-    final color = isEnabled ? AppColors.primary : context.textTertiaryColor;
+    final color =
+        isEnabled ? context.onAccentColor : context.textSecondaryColor;
 
     return Semantics(
       container: true, // a button of its own for screen readers
       button: true,
       enabled: isEnabled,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
+      child: PressableCard(
+        onTap: onPressed,
+        color: isEnabled ? context.accentColor : Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
           borderRadius: AppSpacing.borderRadiusSm,
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? AppSpacing.md : AppSpacing.lg,
-              vertical: compact ? AppSpacing.xs : AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              border: Border.all(color: color, width: 1.5),
-              borderRadius: AppSpacing.borderRadiusSm,
-              color: isEnabled ? AppColors.primarySurface : null,
-            ),
-            child: Text(
-              AppStrings.addToCart,
-              style: AppTextStyles.labelLarge(color: color),
+          side: isEnabled
+              ? BorderSide.none
+              : BorderSide(color: context.borderColor),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? AppSpacing.md : AppSpacing.lg,
+            vertical: AppSpacing.sm,
+          ),
+          // FittedBox: smaller instead of cut off when there is no room.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: [
+                Icon(Icons.add_rounded, size: AppSpacing.iconSm, color: color),
+                Text(
+                  AppStrings.addToCart,
+                  style: AppTextStyles.labelLarge(color: color),
+                ),
+              ],
             ),
           ),
         ),
@@ -151,7 +162,7 @@ class _QuantityIconButton extends StatelessWidget {
       height: size,
       child: IconButton(
         onPressed: onPressed,
-        icon: Icon(icon, size: iconSize, color: AppColors.white),
+        icon: Icon(icon, size: iconSize, color: context.onAccentColor),
         padding: EdgeInsets.zero,
         constraints: BoxConstraints(
           maxWidth: size,

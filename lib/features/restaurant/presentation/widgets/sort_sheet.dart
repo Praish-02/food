@@ -33,7 +33,7 @@ Future<RestaurantOrdering?> showSortSheet(
               ListTile(
                 title: Text(orderingLabel(ordering)),
                 selected: ordering == selected,
-                selectedColor: AppColors.primary,
+                selectedColor: context.accentTextColor,
                 trailing: ordering == selected
                     ? const Icon(Icons.check_rounded)
                     : null,

@@ -18,7 +18,7 @@ class RestaurantAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surface = context.surfaceColor;
+    final header = context.headerColor;
 
     return SliverAppBar(
       pinned: true,
@@ -36,7 +36,7 @@ class RestaurantAppBar extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: const Alignment(0, -0.5), // the top quarter
-                  colors: [surface.withAlpha(200), surface.withAlpha(0)],
+                  colors: [header.withAlpha(200), header.withAlpha(0)],
                 ),
               ),
             ),

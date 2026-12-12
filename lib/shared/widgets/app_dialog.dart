@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'primary_button.dart';
 import 'secondary_button.dart';
@@ -63,12 +64,12 @@ class _AppDialog extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: (confirmColor ?? AppColors.primary).withAlpha(20),
+                  color: (confirmColor ?? context.accentColor).withAlpha(20),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   icon,
-                  color: confirmColor ?? AppColors.primary,
+                  color: confirmColor ?? context.accentColor,
                   size: 28,
                 ),
               ),

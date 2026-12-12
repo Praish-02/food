@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../constants/app_colors.dart';
-
-/// Typography scale built on the Poppins font family.
-/// Each style follows Material 3 naming with custom weights and sizes.
+/// Every text style of the app. Outfit for the headings, Inter for the rest.
+/// Without a [color], the text takes the colour of the place it is in: dark on
+/// a page, white on a button.
+///
+/// letterSpacing is always filled in, because Flutter's own value is wider.
 class AppTextStyles {
   AppTextStyles._();
 
-  // ─── Font Family ────────────────────────────────────────────────
-  static String get _fontFamily => GoogleFonts.poppins().fontFamily!;
-
   // ─── Display ────────────────────────────────────────────────────
-  static TextStyle displayLarge({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle displayLarge({Color? color}) => GoogleFonts.outfit(
         fontSize: 32,
         fontWeight: FontWeight.w700,
         height: 1.2,
@@ -21,8 +18,7 @@ class AppTextStyles {
         color: color,
       );
 
-  static TextStyle displayMedium({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle displayMedium({Color? color}) => GoogleFonts.outfit(
         fontSize: 28,
         fontWeight: FontWeight.w700,
         height: 1.25,
@@ -30,92 +26,91 @@ class AppTextStyles {
         color: color,
       );
 
-  static TextStyle displaySmall({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle displaySmall({Color? color}) => GoogleFonts.outfit(
         fontSize: 24,
         fontWeight: FontWeight.w600,
         height: 1.3,
+        letterSpacing: 0,
         color: color,
       );
 
   // ─── Headline ───────────────────────────────────────────────────
-  static TextStyle headlineLarge({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle headlineLarge({Color? color}) => GoogleFonts.outfit(
         fontSize: 22,
         fontWeight: FontWeight.w600,
         height: 1.3,
+        letterSpacing: 0,
         color: color,
       );
 
-  static TextStyle headlineMedium({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle headlineMedium({Color? color}) => GoogleFonts.outfit(
         fontSize: 20,
         fontWeight: FontWeight.w600,
         height: 1.35,
+        letterSpacing: 0,
         color: color,
       );
 
-  static TextStyle headlineSmall({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle headlineSmall({Color? color}) => GoogleFonts.outfit(
         fontSize: 18,
         fontWeight: FontWeight.w600,
         height: 1.4,
+        letterSpacing: 0,
         color: color,
       );
 
   // ─── Title ──────────────────────────────────────────────────────
-  static TextStyle titleLarge({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle titleLarge({Color? color}) => GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w600,
         height: 1.4,
+        letterSpacing: 0,
         color: color,
       );
 
-  static TextStyle titleMedium({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle titleMedium({Color? color}) => GoogleFonts.inter(
         fontSize: 15,
         fontWeight: FontWeight.w500,
         height: 1.45,
+        letterSpacing: 0,
         color: color,
       );
 
-  static TextStyle titleSmall({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle titleSmall({Color? color}) => GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w500,
         height: 1.45,
+        letterSpacing: 0,
         color: color,
       );
 
   // ─── Body ───────────────────────────────────────────────────────
-  static TextStyle bodyLarge({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle bodyLarge({Color? color}) => GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w400,
         height: 1.5,
+        letterSpacing: 0,
         color: color,
       );
 
-  static TextStyle bodyMedium({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle bodyMedium({Color? color}) => GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w400,
         height: 1.5,
+        letterSpacing: 0,
         color: color,
       );
 
-  static TextStyle bodySmall({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle bodySmall({Color? color}) => GoogleFonts.inter(
         fontSize: 12,
         fontWeight: FontWeight.w400,
         height: 1.5,
+        letterSpacing: 0,
         color: color,
       );
 
   // ─── Label ──────────────────────────────────────────────────────
-  static TextStyle labelLarge({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle labelLarge({Color? color}) => GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 1.4,
@@ -123,8 +118,7 @@ class AppTextStyles {
         color: color,
       );
 
-  static TextStyle labelMedium({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle labelMedium({Color? color}) => GoogleFonts.inter(
         fontSize: 12,
         fontWeight: FontWeight.w500,
         height: 1.4,
@@ -132,8 +126,7 @@ class AppTextStyles {
         color: color,
       );
 
-  static TextStyle labelSmall({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle labelSmall({Color? color}) => GoogleFonts.inter(
         fontSize: 10,
         fontWeight: FontWeight.w500,
         height: 1.4,
@@ -142,62 +135,60 @@ class AppTextStyles {
       );
 
   // ─── Special / Food App ─────────────────────────────────────────
-  static TextStyle price({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle price({Color? color}) => GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w700,
         height: 1.3,
-        color: color ?? AppColors.primary,
+        letterSpacing: 0,
+        color: color,
       );
 
-  static TextStyle priceSmall({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle priceSmall({Color? color}) => GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 1.3,
-        color: color ?? AppColors.primary,
+        letterSpacing: 0,
+        color: color,
       );
 
-  static TextStyle priceLarge({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle priceLarge({Color? color}) => GoogleFonts.inter(
         fontSize: 20,
         fontWeight: FontWeight.w700,
         height: 1.3,
-        color: color ?? AppColors.primary,
+        letterSpacing: 0,
+        color: color,
       );
 
-  static TextStyle strikethrough({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle strikethrough({Color? color}) => GoogleFonts.inter(
         fontSize: 13,
         fontWeight: FontWeight.w400,
         height: 1.3,
+        letterSpacing: 0,
         decoration: TextDecoration.lineThrough,
-        color: color ?? AppColors.mediumGrey,
+        color: color,
       );
 
-  static TextStyle badge({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle badge({Color? color}) => GoogleFonts.inter(
         fontSize: 10,
         fontWeight: FontWeight.w700,
         height: 1.2,
-        color: color ?? AppColors.white,
+        letterSpacing: 0,
+        color: color,
       );
 
-  static TextStyle button({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle button({Color? color}) => GoogleFonts.inter(
         fontSize: 15,
         fontWeight: FontWeight.w600,
         height: 1.3,
         letterSpacing: 0.3,
-        color: color ?? AppColors.white,
+        color: color,
       );
 
-  static TextStyle buttonSmall({Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
+  static TextStyle buttonSmall({Color? color}) => GoogleFonts.inter(
         fontSize: 13,
         fontWeight: FontWeight.w600,
         height: 1.3,
         letterSpacing: 0.3,
-        color: color ?? AppColors.white,
+        color: color,
       );
 }

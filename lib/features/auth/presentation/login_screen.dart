@@ -78,10 +78,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           padding: AppSpacing.paddingAllXxl,
           children: [
             const SizedBox(height: AppSpacing.huge),
-            const Icon(
+            Icon(
               Icons.delivery_dining_rounded,
               size: AppSpacing.iconGiant,
-              color: AppColors.primary,
+              color: context.accentColor,
             ),
             const SizedBox(height: AppSpacing.xxl),
             Text(AppStrings.loginTitle, style: AppTextStyles.headlineLarge()),
@@ -126,7 +126,7 @@ class _TermsText extends StatelessWidget {
   Widget build(BuildContext context) {
     final base = AppTextStyles.bodySmall(color: context.textSecondaryColor);
     final link = base.copyWith(
-      color: AppColors.primary,
+      color: context.accentTextColor,
       fontWeight: FontWeight.w600,
     );
     return Text.rich(

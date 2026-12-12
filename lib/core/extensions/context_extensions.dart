@@ -22,20 +22,26 @@ extension ContextExtensions on BuildContext {
   bool get isWideScreen => screenWidth >= 600;
 
   // ── Adaptive Colors ──────────────────────────────────────────────
+  Color get accentColor =>
+      isDark ? AppColors.accentDark : AppColors.accentLight;
+  Color get onAccentColor =>
+      isDark ? AppColors.onAccentDark : AppColors.onAccentLight;
+  Color get accentTextColor =>
+      isDark ? AppColors.accentTextDark : AppColors.accentTextLight;
+  Color get priceColor =>
+      isDark ? AppColors.textPrimaryDark : AppColors.accentTextLight;
+  Color get headerColor =>
+      isDark ? AppColors.headerDark : AppColors.headerLight;
+  Color get tintColor => isDark ? AppColors.tintDark : AppColors.tintLight;
   Color get backgroundColor =>
       isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-  Color get surfaceColor =>
-      isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-  Color get cardColor =>
-      isDark ? AppColors.cardDark : AppColors.cardLight;
+  Color get cardColor => isDark ? AppColors.cardDark : AppColors.cardLight;
   Color get textPrimaryColor =>
       isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
   Color get textSecondaryColor =>
       isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-  Color get textTertiaryColor =>
-      isDark ? AppColors.textTertiaryDark : AppColors.textTertiaryLight;
-  Color get dividerColor =>
-      isDark ? AppColors.dividerDark : AppColors.divider;
+  Color get borderColor =>
+      isDark ? AppColors.borderDark : AppColors.borderLight;
   Color get shimmerBaseColor =>
       isDark ? AppColors.shimmerBaseDark : AppColors.shimmerBase;
   Color get shimmerHighlightColor =>

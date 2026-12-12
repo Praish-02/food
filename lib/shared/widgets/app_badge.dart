@@ -33,13 +33,13 @@ class AppBadge extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
-        color: color ?? AppColors.primary,
+        color: color ?? AppColors.highlight,
         borderRadius: BorderRadius.circular(size / 2),
       ),
       alignment: Alignment.center,
       child: Text(
         displayText,
-        style: AppTextStyles.badge(color: textColor ?? AppColors.white),
+        style: AppTextStyles.badge(color: textColor ?? AppColors.onHighlight),
       ),
     );
   }

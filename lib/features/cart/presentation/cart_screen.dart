@@ -14,7 +14,7 @@ class CartScreen extends StatelessWidget {
       body: const EmptyState(
         title: AppStrings.cartComingSoon,
         subtitle: AppStrings.cartComingSoonSubtitle,
-        icon: Icons.shopping_bag_outlined,
+        icon: Icons.shopping_cart_outlined,
       ),
     );
   }

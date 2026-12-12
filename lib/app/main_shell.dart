@@ -58,7 +58,8 @@ class MainShell extends ConsumerWidget {
               icon: Badge(
                 isLabelVisible: cartCount > 0,
                 label: Text('$cartCount'),
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.highlight,
+                textColor: AppColors.onHighlight,
                 child: const Icon(Icons.shopping_bag_outlined),
               ),
               label: AppStrings.cart,

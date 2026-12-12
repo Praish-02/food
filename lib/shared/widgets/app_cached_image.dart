@@ -18,6 +18,7 @@ class AppCachedImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.placeholderIcon,
     this.errorIcon,
+    this.iconSize = AppSpacing.iconXxl,
   });
 
   final String? imageUrl;
@@ -27,6 +28,9 @@ class AppCachedImage extends StatelessWidget {
   final BoxFit fit;
   final IconData? placeholderIcon;
   final IconData? errorIcon;
+
+  /// Size of the icon that takes the place of the picture.
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -61,11 +65,11 @@ class AppCachedImage extends StatelessWidget {
   Widget _iconBox(BuildContext context, IconData icon) => Container(
         width: width,
         height: height,
-        color: context.isDark ? AppColors.surfaceDark : AppColors.paleGrey,
+        color: context.tintColor,
         alignment: Alignment.center,
         child: Icon(
           icon,
-          size: AppSpacing.iconXxl,
+          size: iconSize,
           color: AppColors.mediumGrey.withAlpha(120),
         ),
       );

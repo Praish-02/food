@@ -45,7 +45,7 @@ class _ThemeShowcaseState extends State<ThemeShowcase> {
             const SizedBox(height: AppSpacing.sm),
             Text(
               '₹299',
-              style: AppTextStyles.priceLarge(),
+              style: AppTextStyles.priceLarge(color: context.priceColor),
             ),
             const SizedBox(height: AppSpacing.xxl),
 
@@ -139,7 +139,7 @@ class _ThemeShowcaseState extends State<ThemeShowcase> {
                 const SizedBox(width: AppSpacing.md),
                 AppBadge(count: 99, color: AppColors.success),
                 const SizedBox(width: AppSpacing.md),
-                AppBadge(count: 150, color: AppColors.warning),
+                AppBadge(count: 150, color: AppColors.highlight),
               ],
             ),
             const SizedBox(height: AppSpacing.xxl),

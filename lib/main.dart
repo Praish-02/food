@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/router.dart';
@@ -32,6 +33,14 @@ class FoodDashApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       routerConfig: ref.watch(routerProvider),
+      // The colour of the phone's clock and battery on screens without a dark
+      // header. AppHeader and AppBar choose white for themselves.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: context.isDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: child!,
+      ),
     );
   }
 }

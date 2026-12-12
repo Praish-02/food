@@ -103,7 +103,7 @@ class MenuItemTile extends StatelessWidget {
                 label: AppStrings.soldOut,
                 color: AppColors.darkGrey,
               ),
-            if (isBestseller) const _BestsellerTag(),
+            if (isBestseller) const AppTag.bestseller(),
           ],
         ),
         _greyWhenSoldOut(
@@ -122,7 +122,9 @@ class MenuItemTile extends StatelessWidget {
               Text(
                 formatPrice(price),
                 style: AppTextStyles.priceSmall(
-                  color: isAvailable ? null : context.textSecondaryColor,
+                  color: isAvailable
+                      ? context.priceColor
+                      : context.textSecondaryColor,
                 ),
               ),
               if (description.isNotEmpty)
@@ -143,27 +145,4 @@ class MenuItemTile extends StatelessWidget {
 
   Widget _greyWhenSoldOut(Widget child) =>
       isAvailable ? child : Opacity(opacity: 0.5, child: child);
-}
-
-class _BestsellerTag extends StatelessWidget {
-  const _BestsellerTag();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.rating.withAlpha(30),
-        borderRadius: AppSpacing.borderRadiusXs,
-        border: Border.all(color: AppColors.rating),
-      ),
-      child: Text(
-        '★ ${AppStrings.bestseller}',
-        style: AppTextStyles.labelSmall(color: context.textPrimaryColor),
-      ),
-    );
-  }
 }

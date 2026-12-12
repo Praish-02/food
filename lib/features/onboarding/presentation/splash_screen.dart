@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/core.dart';
 
@@ -9,11 +10,11 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
-        child: SafeArea(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light, // white clock on the dark colour
+      child: Scaffold(
+        backgroundColor: context.headerColor,
+        body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -21,34 +22,33 @@ class SplashScreen extends StatelessWidget {
                 width: 96,
                 height: 96,
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: context.accentColor,
                   borderRadius: AppSpacing.borderRadiusXxl,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.delivery_dining_rounded,
                   size: AppSpacing.iconGiant,
-                  color: AppColors.primary,
+                  color: context.onAccentColor,
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),
               Text(
                 AppStrings.appName,
-                style: AppTextStyles.displaySmall(color: AppColors.white),
+                style: AppTextStyles.displaySmall(color: AppColors.onHeader),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 AppStrings.appTagline,
-                style: AppTextStyles.bodyLarge(
-                  color: AppColors.white.withAlpha(220),
-                ),
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyLarge(color: AppColors.onHeaderMuted),
               ),
               const SizedBox(height: AppSpacing.huge),
-              const SizedBox(
+              SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  color: AppColors.white,
+                  color: context.accentColor,
                 ),
               ),
             ],

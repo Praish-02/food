@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_text_styles.dart';
 
 /// Empty state widget — shown when a list or page has no data.
@@ -45,10 +46,10 @@ class EmptyState extends StatelessWidget {
                 width: iconSize * 1.5,
                 height: iconSize * 1.5,
                 fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => _defaultIcon(isDark),
+                errorBuilder: (_, _, _) => _defaultIcon(context),
               ),
             ] else ...[
-              _defaultIcon(isDark),
+              _defaultIcon(context),
             ],
 
             SizedBox(height: compact ? AppSpacing.lg : AppSpacing.xxl),
@@ -83,7 +84,7 @@ class EmptyState extends StatelessWidget {
                 onPressed: onAction,
                 child: Text(
                   actionText!,
-                  style: AppTextStyles.labelLarge(color: AppColors.primary),
+                  style: AppTextStyles.labelLarge(color: context.accentTextColor),
                 ),
               ),
             ],
@@ -93,18 +94,18 @@ class EmptyState extends StatelessWidget {
     );
   }
 
-  Widget _defaultIcon(bool isDark) {
+  Widget _defaultIcon(BuildContext context) {
     return Container(
       width: iconSize,
       height: iconSize,
       decoration: BoxDecoration(
-        color: AppColors.primary.withAlpha(20),
+        color: context.accentColor.withAlpha(30),
         shape: BoxShape.circle,
       ),
       child: Icon(
         icon ?? Icons.inbox_outlined,
         size: iconSize * 0.5,
-        color: AppColors.primary.withAlpha(150),
+        color: context.accentColor,
       ),
     );
   }

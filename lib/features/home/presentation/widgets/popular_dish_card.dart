@@ -50,7 +50,7 @@ class PopularDishCard extends StatelessWidget {
                             formatPrice(dish.item.price),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.priceSmall(),
+                            style: AppTextStyles.priceSmall(color: context.priceColor),
                           ),
                         ),
                       ],

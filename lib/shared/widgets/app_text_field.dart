@@ -88,7 +88,7 @@ class AppTextField extends StatelessWidget {
         padding: const EdgeInsets.only(left: AppSpacing.lg, right: AppSpacing.sm),
         child: Text(
           '+91',
-          style: AppTextStyles.titleMedium(color: AppColors.textPrimaryLight),
+          style: AppTextStyles.titleMedium(),
         ),
       ),
     );

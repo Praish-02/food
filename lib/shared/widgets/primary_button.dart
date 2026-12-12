@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_text_styles.dart';
 
 /// Primary CTA button — used for "Send OTP", "Place Order", etc.
@@ -58,29 +59,29 @@ class PrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: enabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.textOnPrimary,
-          disabledBackgroundColor: AppColors.primary.withAlpha(100),
-          disabledForegroundColor: AppColors.textOnPrimary.withAlpha(150),
+          backgroundColor: context.accentColor,
+          foregroundColor: context.onAccentColor,
+          disabledBackgroundColor: context.accentColor.withAlpha(100),
+          disabledForegroundColor: context.onAccentColor.withAlpha(150),
           elevation: enabled ? 2 : 0,
-          shadowColor: AppColors.primary.withAlpha(80),
+          shadowColor: context.accentColor.withAlpha(80),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(effectiveRadius),
           ),
         ),
-        child: _buildChild(),
+        child: _buildChild(context),
       ),
     );
   }
 
-  Widget _buildChild() {
+  Widget _buildChild(BuildContext context) {
     if (isLoading) {
-      return const SizedBox(
+      return SizedBox(
         width: 22,
         height: 22,
         child: CircularProgressIndicator(
           strokeWidth: 2.5,
-          color: AppColors.white,
+          color: context.onAccentColor,
         ),
       );
     }
@@ -98,9 +99,7 @@ class PrimaryButton extends StatelessWidget {
 
     return Text(
       text,
-      style: AppTextStyles.button(
-        color: AppColors.textOnPrimary,
-      ).copyWith(fontSize: fontSize),
+      style: AppTextStyles.button().copyWith(fontSize: fontSize),
     );
   }
 }
@@ -135,13 +134,13 @@ class _GradientButton extends StatelessWidget {
       width: width ?? double.infinity,
       height: height,
       decoration: BoxDecoration(
-        gradient: enabled ? AppColors.primaryGradient : null,
-        color: enabled ? null : AppColors.primary.withAlpha(100),
+        gradient: enabled ? AppColors.accentGradient : null,
+        color: enabled ? null : context.accentColor.withAlpha(100),
         borderRadius: BorderRadius.circular(borderRadius),
         boxShadow: enabled
             ? [
                 BoxShadow(
-                  color: AppColors.primary.withAlpha(60),
+                  color: context.accentColor.withAlpha(60),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -172,7 +171,8 @@ class _GradientButton extends StatelessWidget {
                       ],
                       Text(
                         text,
-                        style: AppTextStyles.button().copyWith(fontSize: fontSize),
+                        style: AppTextStyles.button(color: AppColors.white)
+                            .copyWith(fontSize: fontSize),
                       ),
                     ],
                   ),

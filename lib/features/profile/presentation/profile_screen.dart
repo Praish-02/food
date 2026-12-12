@@ -43,11 +43,11 @@ class ProfileScreen extends ConsumerWidget {
                 Center(
                   child: CircleAvatar(
                     radius: 40,
-                    backgroundColor: AppColors.primarySurface,
+                    backgroundColor: context.tintColor,
                     child: Text(
                       user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
                       style: AppTextStyles.headlineMedium(
-                        color: AppColors.primary,
+                        color: context.accentTextColor,
                       ),
                     ),
                   ),

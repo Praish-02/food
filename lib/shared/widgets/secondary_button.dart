@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_text_styles.dart';
 
 /// Secondary / outline button — used for "Skip as Guest", "Cancel", etc.
@@ -31,7 +31,7 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ?? AppColors.primary;
+    final effectiveColor = color ?? context.accentTextColor;
     final enabled = isEnabled && !isLoading && onPressed != null;
 
     return SizedBox(

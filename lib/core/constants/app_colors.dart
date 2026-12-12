@@ -1,90 +1,82 @@
 import 'package:flutter/material.dart';
 
-/// Centralised color palette for the app.
-/// Use [AppColors.light] or [AppColors.dark] via the theme extensions,
-/// or reference static constants directly where needed.
+/// All colours of the app: "Espresso & Terracotta Gold".
+///
+/// Names that end in Light or Dark come in pairs, one for each mode. In a
+/// widget, don't choose between them: use `context.accentColor`,
+/// `context.cardColor` and so on (see context_extensions.dart).
 class AppColors {
   AppColors._();
 
-  // ─── Brand Colors ───────────────────────────────────────────────
-  static const Color primary = Color(0xFFE23744);
-  static const Color primaryLight = Color(0xFFFF6B6B);
-  static const Color primaryDark = Color(0xFFC62828);
-  static const Color primarySurface = Color(0xFFFFF0F0);
+  // ─── Brand ──────────────────────────────────────────────────────
+  /// Buttons, ADD, active chips, the selected tab.
+  static const Color accentLight = Color(0xFFD97706); // terracotta gold
+  static const Color accentDark = Color(0xFFFF9A1F); // neon terracotta amber
 
-  static const Color secondary = Color(0xFFFF9A3E);
-  static const Color secondaryLight = Color(0xFFFFBE76);
-  static const Color secondaryDark = Color(0xFFE07C00);
+  /// Text and icons on top of the accent.
+  static const Color onAccentLight = Color(0xFFFFFFFF);
+  static const Color onAccentDark = Color(0xFF1C110B);
 
-  static const Color accent = Color(0xFF2ECC71);
-  static const Color accentDark = Color(0xFF27AE60);
+  /// The accent for text such as links and prices. Deeper in light mode,
+  /// because small letters in the normal accent are hard to read on white.
+  static const Color accentTextLight = Color(0xFFB45309);
+  static const Color accentTextDark = Color(0xFFFF9A1F);
 
-  // ─── Semantic Colors ────────────────────────────────────────────
-  static const Color success = Color(0xFF27AE60);
-  static const Color warning = Color(0xFFF39C12);
-  static const Color error = Color(0xFFE74C3C);
-  static const Color info = Color(0xFF3498DB);
+  /// The bar at the top of every screen. Dark in both modes.
+  static const Color headerLight = Color(0xFF2C1E16); // espresso dark brown
+  static const Color headerDark = Color(0xFF231B14); // deep dark espresso
+  static const Color onHeader = Color(0xFFF5F2EB);
+  static const Color onHeaderMuted = Color(0xFFCDBCAB);
 
-  // ─── Neutral Palette ────────────────────────────────────────────
-  static const Color black = Color(0xFF1A1A2E);
-  static const Color darkGrey = Color(0xFF3D3D56);
-  static const Color grey = Color(0xFF6E6E82);
-  static const Color mediumGrey = Color(0xFF9E9EB8);
-  static const Color lightGrey = Color(0xFFD1D1E0);
-  static const Color paleGrey = Color(0xFFF0F0F7);
-  static const Color offWhite = Color(0xFFF8F8FC);
-  static const Color white = Color(0xFFFFFFFF);
+  /// Stars, badges and tags such as "Bestseller". The same in both modes.
+  static const Color highlight = Color(0xFFF59E0B); // golden amber
+  static const Color onHighlight = Color(0xFF1C110B);
 
-  // ─── Background & Surface (Light) ──────────────────────────────
-  static const Color backgroundLight = Color(0xFFFAFAFA);
-  static const Color surfaceLight = Color(0xFFFFFFFF);
+  /// Very light version of the accent, behind chips and icons.
+  static const Color tintLight = Color(0xFFFFF8EE); // warm gold tint
+  static const Color tintDark = Color(0xFF2D1E12); // saffron charcoal
+
+  // ─── Backgrounds ────────────────────────────────────────────────
+  static const Color backgroundLight = Color(0xFFFAF7F2); // alabaster cream
+  static const Color backgroundDark = Color(0xFF0E0D12); // obsidian charcoal
+
+  /// Cards, text fields, sheets and dialogs.
   static const Color cardLight = Color(0xFFFFFFFF);
+  static const Color cardDark = Color(0xFF1A1822); // deep espresso charcoal
 
-  // ─── Background & Surface (Dark) ───────────────────────────────
-  static const Color backgroundDark = Color(0xFF121218);
-  static const Color surfaceDark = Color(0xFF1E1E2C);
-  static const Color cardDark = Color(0xFF262636);
+  // ─── Text ───────────────────────────────────────────────────────
+  static const Color textPrimaryLight = Color(0xFF1C110B); // deep espresso
+  static const Color textPrimaryDark = Color(0xFFF5F2EB); // warm pearl white
 
-  // ─── Text Colors (Light) ───────────────────────────────────────
-  static const Color textPrimaryLight = Color(0xFF1A1A2E);
-  static const Color textSecondaryLight = Color(0xFF6E6E82);
-  static const Color textTertiaryLight = Color(0xFF9E9EB8);
-  static const Color textOnPrimary = Color(0xFFFFFFFF);
+  /// Descriptions, details and things that are switched off.
+  static const Color textSecondaryLight = Color(0xFF736254); // warm taupe
+  static const Color textSecondaryDark = Color(0xFF9C8D80); // warm gray
 
-  // ─── Text Colors (Dark) ────────────────────────────────────────
-  static const Color textPrimaryDark = Color(0xFFF0F0F7);
-  static const Color textSecondaryDark = Color(0xFF9E9EB8);
-  static const Color textTertiaryDark = Color(0xFF6E6E82);
+  // ─── Lines ──────────────────────────────────────────────────────
+  static const Color borderLight = Color(0xFFEADFD2);
+  static const Color borderDark = Color(0xFF302B38);
 
-  // ─── Misc ──────────────────────────────────────────────────────
-  static const Color shimmerBase = Color(0xFFE0E0E0);
-  static const Color shimmerHighlight = Color(0xFFF5F5F5);
-  static const Color shimmerBaseDark = Color(0xFF2A2A3A);
-  static const Color shimmerHighlightDark = Color(0xFF3A3A4A);
-  static const Color divider = Color(0xFFE8E8F0);
-  static const Color dividerDark = Color(0xFF2E2E3E);
-  static const Color shadow = Color(0x1A000000);
-  static const Color overlay = Color(0x80000000);
-  static const Color rating = Color(0xFFFFB800);
+  // ─── Meaning ────────────────────────────────────────────────────
+  static const Color success = Color(0xFF15803D);
+  static const Color error = Color(0xFFDC2626);
+  static const Color info = Color(0xFF3498DB);
   static const Color vegGreen = Color(0xFF0F8A65);
   static const Color nonVegRed = Color(0xFFE23744);
 
-  /// Gradient used on splash, onboarding, and primary CTAs.
-  static const LinearGradient primaryGradient = LinearGradient(
-    colors: [primary, Color(0xFFFF6B6B)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
+  // ─── Neutral ────────────────────────────────────────────────────
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color darkGrey = Color(0xFF4A3A2E); // "Closed", messages
+  static const Color mediumGrey = Color(0xFF9C8D80); // icons in text fields
+  static const Color shadow = Color(0x332C1E16); // soft and warm
 
-  static const LinearGradient warmGradient = LinearGradient(
-    colors: [primary, secondary],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
+  // ─── Loading shapes ─────────────────────────────────────────────
+  static const Color shimmerBase = Color(0xFFEDE5DA);
+  static const Color shimmerHighlight = Color(0xFFFAF5EE);
+  static const Color shimmerBaseDark = Color(0xFF221F2B);
+  static const Color shimmerHighlightDark = Color(0xFF322D3D);
 
-  static const LinearGradient darkOverlayGradient = LinearGradient(
-    colors: [Colors.transparent, Color(0xCC000000)],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
+  /// For PrimaryButton(useGradient: true).
+  static const LinearGradient accentGradient = LinearGradient(
+    colors: [accentLight, highlight],
   );
 }

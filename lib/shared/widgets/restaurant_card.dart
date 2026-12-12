@@ -7,7 +7,8 @@ import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'app_cached_image.dart';
 import 'app_tag.dart';
-import 'rating_chip.dart';
+import 'pressable_card.dart';
+import 'rating_label.dart';
 
 /// Wide restaurant card for vertical lists.
 class RestaurantCard extends StatelessWidget {
@@ -53,11 +54,9 @@ class RestaurantCard extends StatelessWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.sm,
       ),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
+      child: PressableCard(
+        onTap: onTap,
+        child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _picture(),
@@ -90,7 +89,7 @@ class RestaurantCard extends StatelessWidget {
                       runSpacing: AppSpacing.xs,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        RatingChip(rating: rating),
+                        RatingLabel(rating: rating),
                         for (final detail in [
                           deliveryTime,
                           ?deliveryFee,
@@ -106,7 +105,6 @@ class RestaurantCard extends StatelessWidget {
                 ),
               ),
             ],
-          ),
         ),
       ),
     );
@@ -144,7 +142,11 @@ class RestaurantCard extends StatelessWidget {
           Positioned(
             left: AppSpacing.sm,
             bottom: AppSpacing.sm,
-            child: AppTag(label: offerText!, color: AppColors.primary),
+            child: AppTag(
+              label: offerText!,
+              color: AppColors.highlight,
+              textColor: AppColors.onHighlight,
+            ),
           ),
       ],
     );

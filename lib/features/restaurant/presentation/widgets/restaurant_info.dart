@@ -36,7 +36,7 @@ class RestaurantInfo extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              RatingChip(rating: restaurant.rating),
+              RatingLabel(rating: restaurant.rating),
               if (restaurant.ratingCount > 0)
                 Text(
                   formatRatingCount(restaurant.ratingCount),

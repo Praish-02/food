@@ -63,7 +63,7 @@ class RecommendedCard extends StatelessWidget {
                     const SizedBox(height: AppSpacing.sm),
                     Row(
                       children: [
-                        RatingChip(rating: restaurant.rating),
+                        RatingLabel(rating: restaurant.rating),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(

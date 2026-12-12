@@ -32,7 +32,12 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
           if (actionText != null)
-            TextButton(onPressed: onAction, child: Text(actionText!)),
+            TextButton.icon(
+              onPressed: onAction,
+              label: Text(actionText!),
+              icon: const Icon(Icons.chevron_right_rounded),
+              iconAlignment: IconAlignment.end,
+            ),
         ],
       ),
     );

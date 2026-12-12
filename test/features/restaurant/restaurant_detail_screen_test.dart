@@ -330,7 +330,7 @@ void main() {
           });
       await open(tester, brightness: brightness, phoneSize: const Size(320, 640));
       expect(find.byType(ClosedBanner), findsOneWidget);
-      for (var i = 0; i < 5; i++) {
+      for (var i = 0; i < 8; i++) {
         await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
         await tester.runFrames();
       }

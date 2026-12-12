@@ -125,11 +125,11 @@ class _OnboardingPage extends StatelessWidget {
           Container(
             width: 160,
             height: 160,
-            decoration: const BoxDecoration(
-              color: AppColors.primarySurface,
+            decoration: BoxDecoration(
+              color: context.tintColor,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 80, color: AppColors.primary),
+            child: Icon(icon, size: 80, color: context.accentColor),
           ),
           const SizedBox(height: AppSpacing.huge),
           Text(
@@ -162,7 +162,7 @@ class _Dot extends StatelessWidget {
       width: active ? 24 : 8,
       height: 8,
       decoration: BoxDecoration(
-        color: active ? AppColors.primary : AppColors.lightGrey,
+        color: active ? context.accentColor : context.borderColor,
         borderRadius: AppSpacing.borderRadiusRound,
       ),
     );
