@@ -8,6 +8,7 @@ import '../../../app/routes.dart';
 import '../../../core/core.dart';
 import '../../../shared/shared.dart';
 import '../../catalog/application/restaurant_list_controller.dart';
+import '../../catalog/data/restaurant.dart';
 import '../../catalog/data/restaurant_query.dart';
 import 'widgets/restaurant_filter_bar.dart';
 import 'widgets/restaurant_results.dart';
@@ -100,6 +101,12 @@ class _RestaurantListScreenState extends ConsumerState<RestaurantListScreen> {
     });
   }
 
+  void _openRestaurant(RestaurantSummary restaurant) {
+    // Leave the search field, or the keyboard comes back with the list.
+    FocusScope.of(context).unfocus();
+    context.push(AppRoutes.restaurant(restaurant.id));
+  }
+
   void _clearFilters() {
     _searchCtrl.clear();
     // Clearing the filters doesn't change the sort order.
@@ -140,8 +147,7 @@ class _RestaurantListScreenState extends ConsumerState<RestaurantListScreen> {
             const SizedBox(height: AppSpacing.sm),
             Expanded(
               child: RestaurantResults(
-                onOpen: (restaurant) =>
-                    context.push(AppRoutes.restaurant(restaurant.id)),
+                onOpen: _openRestaurant,
                 onClearFilters: _clearFilters,
               ),
             ),

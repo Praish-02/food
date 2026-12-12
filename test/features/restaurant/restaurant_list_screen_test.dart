@@ -226,6 +226,20 @@ void main() {
       expect(sent(), hasLength(1));
     });
 
+    testWidgets('the keyboard stays away when coming back from a restaurant',
+        (tester) async {
+      await tester.pumpApp(server);
+      await openSearch(tester);
+      await tester.enterText(searchField, 'pizza');
+      await tester.runFrames();
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.tap(find.text('Restaurant 1'));
+      await tester.runFrames();
+      await tester.pressBack();
+      expect(find.byType(RestaurantListScreen), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
     testWidgets('a restaurant tapped while typing still opens',
         (tester) async {
       await tester.pumpApp(server);
