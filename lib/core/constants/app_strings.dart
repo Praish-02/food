@@ -60,9 +60,13 @@ class AppStrings {
   static const String search = 'Search';
   static const String hello = 'Hello';
   static const String guest = 'Guest';
-  static const String homeHeading = 'What would you like to eat today?';
+  static const String homeHeading = 'What would you like to eat?';
+  static const String bannerSmall = 'TASTE THE EXTRAORDINARY!';
+  static const String bannerTitle = 'Asian & street food, delivered fast';
+  static const String orderNow = 'Order now';
+  static const String all = 'All';
   static const String recommended = 'Recommended';
-  static const String popularDishes = 'Popular dishes';
+  static const String popularDishes = 'Special for you';
   static const String homeEmpty = 'Nothing here yet';
   static const String homeEmptySubtitle =
       'Restaurants will appear here soon. Pull down to check again.';

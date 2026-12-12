@@ -30,7 +30,7 @@ class RestaurantDetailSkeleton extends StatelessWidget {
                   spacing: AppSpacing.md,
                   children: [
                     ShimmerBox(
-                      width: AppSpacing.compactCardWidth,
+                      width: AppSpacing.dishCardWidth,
                       height: AppSpacing.xxl,
                     ),
                     ShimmerBox(

@@ -13,53 +13,55 @@ class HomeSkeleton extends StatelessWidget {
     return ShimmerLoader(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.lg,
         children: [
+          _wide(height: AppSpacing.bannerSkeletonHeight),
           _row(
-            count: 6,
-            width: AppSpacing.avatarLg,
-            height: AppSpacing.avatarLg,
-            radius: AppSpacing.radiusRound,
+            count: 5,
+            width: AppSpacing.avatarXl,
+            height: AppSpacing.chipHeight,
           ),
           _title,
           _row(
             count: 3,
-            width: AppSpacing.compactCardWidth,
-            height: AppSpacing.bannerHeight,
-            radius: AppSpacing.radiusMd,
+            width: AppSpacing.dishCardWidth,
+            height: AppSpacing.dishCardSkeletonHeight,
           ),
           _title,
-          _row(
-            count: 4,
-            width: AppSpacing.dishCardWidth,
-            height: AppSpacing.bannerHeight,
-            radius: AppSpacing.radiusMd,
-          ),
+          _wide(height: AppSpacing.thumbnailLg),
         ],
       ),
     );
   }
 
   static const _title = Padding(
-    padding: EdgeInsets.fromLTRB(
-      AppSpacing.lg,
-      AppSpacing.xxl,
-      AppSpacing.lg,
-      AppSpacing.md,
-    ),
+    padding: AppSpacing.paddingHorizontalLg,
     child: ShimmerBox(width: AppSpacing.dishCardWidth, height: AppSpacing.xl),
   );
+
+  Widget _wide({required double height}) => Padding(
+        padding: AppSpacing.paddingHorizontalLg,
+        child: ShimmerBox(
+          width: double.infinity,
+          height: height,
+          borderRadius: AppSpacing.radiusLg,
+        ),
+      );
 
   Widget _row({
     required int count,
     required double width,
     required double height,
-    required double radius,
   }) =>
       HorizontalRow(
         physics: const NeverScrollableScrollPhysics(),
         children: [
           for (var i = 0; i < count; i++)
-            ShimmerBox(width: width, height: height, borderRadius: radius),
+            ShimmerBox(
+              width: width,
+              height: height,
+              borderRadius: AppSpacing.radiusSm,
+            ),
         ],
       );
 }

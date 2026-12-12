@@ -116,43 +116,50 @@ class _RestaurantListScreenState extends ConsumerState<RestaurantListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: AppSpacing.paddingAllLg,
-              child: AppTextField(
+      body: Column(
+        children: [
+          AppHeader(
+            child: AppTextField(
+              controller: _searchCtrl,
+              hint: AppStrings.searchHint,
+              prefixIcon: Icons.search_rounded,
+              textInputAction: TextInputAction.search,
+              onChanged: _onSearchChanged,
+              onSubmitted: (_) => _open(_query), // don't wait
+              suffixWidget: _ClearButton(
                 controller: _searchCtrl,
-                hint: AppStrings.searchHint,
-                prefixIcon: Icons.search_rounded,
-                textInputAction: TextInputAction.search,
-                onChanged: _onSearchChanged,
-                onSubmitted: (_) => _open(_query), // don't wait
-                suffixWidget: _ClearButton(
-                  controller: _searchCtrl,
-                  onPressed: () {
-                    _searchCtrl.clear();
-                    _open(_query);
-                  },
-                ),
+                onPressed: () {
+                  _searchCtrl.clear();
+                  _open(_query);
+                },
               ),
             ),
-            RestaurantFilterBar(
-              query: widget.query,
-              // Keep text that was typed just before tapping the filter.
-              onChanged: (query) =>
-                  _open(query.copyWith(search: _searchCtrl.text.trim())),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Expanded(
-              child: RestaurantResults(
-                onOpen: _openRestaurant,
-                onClearFilters: _clearFilters,
+          ),
+          Expanded(
+            child: SafeArea(
+              top: false, // the header already keeps clear of the clock
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: AppSpacing.sm),
+                  RestaurantFilterBar(
+                    query: widget.query,
+                    // Keep text that was typed just before tapping the filter.
+                    onChanged: (query) =>
+                        _open(query.copyWith(search: _searchCtrl.text.trim())),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Expanded(
+                    child: RestaurantResults(
+                      onOpen: _openRestaurant,
+                      onClearFilters: _clearFilters,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

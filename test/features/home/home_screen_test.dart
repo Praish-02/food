@@ -4,6 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food/core/core.dart';
+import 'package:food/features/home/presentation/home_screen.dart';
+import 'package:food/features/home/presentation/widgets/category_chip.dart';
+import 'package:food/features/home/presentation/widgets/home_banner.dart';
 import 'package:food/features/home/presentation/widgets/home_skeleton.dart';
 import 'package:food/shared/shared.dart';
 
@@ -23,6 +26,9 @@ void main() {
         'popular_dishes': popularDishes,
       };
 
+  // The name is also on the recommended card, so look at the chip.
+  final noodles = find.widgetWithText(CategoryChip, 'Noodles');
+
   final fullHome = home(
     categories: [categoryJson()],
     recommended: [restaurantJson(coverImage: null)],
@@ -38,12 +44,12 @@ void main() {
     answer.complete(FakeServer.json(fullHome));
     await tester.runFrames();
     expect(find.byType(HomeSkeleton), findsNothing);
-    expect(find.text(AppStrings.categories), findsOneWidget);
+    expect(find.byType(HomeBanner), findsOneWidget);
   });
 
   testWidgets('data: shows all three sections', (tester) async {
     await tester.pumpApp(FakeServer((_) => FakeServer.json(fullHome)));
-    expect(find.text('Noodles'), findsOneWidget);
+    expect(noodles, findsOneWidget);
     // the recommended card
     expect(find.text('4.5'), findsOneWidget);
     expect(find.text('20-30 min'), findsOneWidget);
@@ -75,7 +81,7 @@ void main() {
     await tester.pumpApp(
       FakeServer((_) => FakeServer.json(home(categories: [categoryJson()]))),
     );
-    expect(find.text(AppStrings.categories), findsOneWidget);
+    expect(noodles, findsOneWidget);
     expect(find.text(AppStrings.recommended), findsNothing);
     expect(find.text(AppStrings.popularDishes), findsNothing);
   });
@@ -96,7 +102,7 @@ void main() {
     server.onRequest = (_) => FakeServer.json(fullHome);
     await tester.scrollAndTap(find.text(AppStrings.retry));
     expect(find.byType(ErrorState), findsNothing);
-    expect(find.text('Noodles'), findsOneWidget);
+    expect(noodles, findsOneWidget);
   });
 
   testWidgets('a failed pull to refresh keeps the content', (tester) async {
@@ -106,14 +112,46 @@ void main() {
         (_) => FakeServer.json({'detail': 'Server problem'}, status: 500);
 
     await tester.fling(
-      find.text(AppStrings.homeHeading),
+      find.byType(HomeBanner),
       const Offset(0, 400),
       1000,
     );
     await tester.runFrames();
     expect(server.requests, hasLength(2));
-    expect(find.text('Noodles'), findsOneWidget);
+    expect(noodles, findsOneWidget);
     expect(find.text('Server problem'), findsOneWidget); // in the snackbar
+  });
+
+  testWidgets('ADD on a dish shows a message and stays on Home',
+      (tester) async {
+    await tester.pumpApp(FakeServer((_) => FakeServer.json(fullHome)));
+    await tester.scrollAndTap(find.text(AppStrings.addToCart));
+    expect(find.text(AppStrings.cartNextStep), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('ADD is at the same height on every dish card',
+      (tester) async {
+    await tester.pumpApp(
+      FakeServer(
+        (_) => FakeServer.json(
+          home(
+            popularDishes: [
+              {
+                ...popularDishJson(),
+                'description': 'Two lines of text about this dish. ' * 3,
+              },
+              {...popularDishJson(), 'description': ''},
+            ],
+          ),
+        ),
+      ),
+    );
+    final add = find.text(AppStrings.addToCart);
+    expect(
+      tester.getCenter(add.first).dy,
+      tester.getCenter(add.last).dy,
+    );
   });
 
   // An overflow makes a test fail, so these only need to build the screen.

@@ -1,0 +1,176 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/routes.dart';
+import '../../../../core/core.dart';
+import '../../../../shared/shared.dart';
+import '../../../auth/application/auth_controller.dart';
+import '../../../cart/application/cart_providers.dart';
+import '../../../catalog/data/restaurant_query.dart';
+import '../../../restaurant/presentation/widgets/sort_sheet.dart';
+
+/// The dark top of Home. Stays in place while the rest scrolls.
+class HomeHeader extends StatelessWidget {
+  const HomeHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const AppHeader(
+      child: Column(
+        spacing: AppSpacing.md,
+        children: [
+          _GreetingRow(),
+          Row(
+            spacing: AppSpacing.sm,
+            children: [
+              Expanded(child: _SearchBar()),
+              _SortButton(),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Hello, Asha", the cart button and the profile button.
+class _GreetingRow extends ConsumerWidget {
+  const _GreetingRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authControllerProvider);
+    // Logged in, but started offline: the name isn't known yet.
+    final name = auth.isLoggedIn ? auth.user?.name ?? '' : AppStrings.guest;
+
+    return Row(
+      spacing: AppSpacing.sm,
+      children: [
+        const Icon(
+          Icons.delivery_dining_rounded,
+          color: AppColors.highlight,
+          size: AppSpacing.iconXl,
+        ),
+        // TODO(addresses): show "Deliver to" here once users can save an
+        // address.
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name.isEmpty ? AppStrings.hello : '${AppStrings.hello}, $name',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.titleLarge(color: AppColors.onHeader),
+              ),
+              Text(
+                AppStrings.homeHeading,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.bodySmall(color: AppColors.onHeaderMuted),
+              ),
+            ],
+          ),
+        ),
+        AppIconButton(
+          icon: Icons.shopping_cart_outlined,
+          color: AppColors.onHeader,
+          tooltip: AppStrings.cart,
+          badgeCount: ref.watch(cartItemCountProvider),
+          onPressed: () => context.go(AppRoutes.cart),
+        ),
+        IconButton(
+          tooltip: AppStrings.profile,
+          padding: EdgeInsets.zero,
+          // Guests log in first. push, so that back returns to Home.
+          onPressed: () => auth.isLoggedIn
+              ? context.go(AppRoutes.profile)
+              : context.push(AppRoutes.loginThen(AppRoutes.profile)),
+          icon: _Avatar(name: auth.isLoggedIn ? name : ''),
+        ),
+      ],
+    );
+  }
+}
+
+/// A circle with the first letter of the name, or a person without a name.
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return CircleAvatar(
+      radius: AppSpacing.avatarSm / 2,
+      backgroundColor: context.accentColor,
+      child: name.isEmpty
+          ? Icon(
+              Icons.person_rounded,
+              size: AppSpacing.iconMd,
+              color: context.onAccentColor,
+            )
+          : Text(
+              name.characters.first.toUpperCase(),
+              style: AppTextStyles.labelLarge(color: context.onAccentColor),
+            ),
+    );
+  }
+}
+
+/// Looks like a text field, but only opens the Search tab.
+class _SearchBar extends StatelessWidget {
+  const _SearchBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: AppStrings.searchHint,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => context.go(AppRoutes.restaurants),
+        child: const AbsorbPointer(
+          child: AppTextField(
+            hint: AppStrings.searchHint,
+            prefixIcon: Icons.search_rounded,
+            readOnly: true,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Asks for a sort order and opens the Search tab with it.
+class _SortButton extends StatelessWidget {
+  const _SortButton();
+
+  Future<void> _sort(BuildContext context) async {
+    final ordering = await showSortSheet(
+      context,
+      selected: RestaurantOrdering.standard,
+    );
+    if (ordering != null && context.mounted) {
+      context.go(AppRoutes.restaurantsWith(RestaurantQuery(ordering: ordering)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: () => _sort(context),
+      tooltip: AppStrings.sort,
+      icon: const Icon(Icons.tune_rounded),
+      style: IconButton.styleFrom(
+        fixedSize: const Size.square(kMinInteractiveDimension),
+        backgroundColor: context.cardColor,
+        foregroundColor: context.textPrimaryColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppSpacing.borderRadiusMd,
+        ),
+      ),
+    );
+  }
+}

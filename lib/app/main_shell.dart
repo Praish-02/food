@@ -41,37 +41,82 @@ class MainShell extends ConsumerWidget {
       },
       child: Scaffold(
         body: shell,
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: shell.currentIndex,
-          onTap: (index) => _openTab(context, ref, index),
-          items: [
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home_rounded),
-              label: AppStrings.home,
-            ),
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.search_rounded),
-              label: AppStrings.search,
-            ),
-            BottomNavigationBarItem(
-              icon: Badge(
-                isLabelVisible: cartCount > 0,
-                label: Text('$cartCount'),
-                backgroundColor: AppColors.highlight,
-                textColor: AppColors.onHighlight,
-                child: const Icon(Icons.shopping_bag_outlined),
+        bottomNavigationBar: _LineAboveTab(
+          index: shell.currentIndex,
+          tabCount: 4,
+          child: BottomNavigationBar(
+            currentIndex: shell.currentIndex,
+            onTap: (index) => _openTab(context, ref, index),
+            items: [
+              const BottomNavigationBarItem(
+                icon: Icon(Icons.home_outlined),
+                activeIcon: Icon(Icons.home_rounded),
+                label: AppStrings.home,
               ),
-              label: AppStrings.cart,
-            ),
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline_rounded),
-              activeIcon: Icon(Icons.person_rounded),
-              label: AppStrings.profile,
-            ),
-          ],
+              const BottomNavigationBarItem(
+                icon: Icon(Icons.search_rounded),
+                label: AppStrings.search,
+              ),
+              BottomNavigationBarItem(
+                icon: Badge(
+                  isLabelVisible: cartCount > 0,
+                  label: Text('$cartCount'),
+                  backgroundColor: AppColors.highlight,
+                  textColor: AppColors.onHighlight,
+                  child: const Icon(Icons.shopping_cart_outlined),
+                ),
+                label: AppStrings.cart,
+              ),
+              const BottomNavigationBarItem(
+                icon: Icon(Icons.person_outline_rounded),
+                activeIcon: Icon(Icons.person_rounded),
+                label: AppStrings.profile,
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Draws a line above the current tab. It slides along to the next one.
+class _LineAboveTab extends StatelessWidget {
+  const _LineAboveTab({
+    required this.index,
+    required this.tabCount,
+    required this.child,
+  });
+
+  final int index;
+  final int tabCount;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        child,
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: AnimatedAlign(
+            // -1 is the first tab, 1 is the last one.
+            alignment: Alignment(index * 2 / (tabCount - 1) - 1, 0),
+            duration: AppSpacing.durationMedium,
+            curve: Curves.easeOutCubic,
+            child: FractionallySizedBox(
+              widthFactor: 1 / tabCount,
+              child: Container(
+                height: AppSpacing.tabLineHeight,
+                margin: AppSpacing.paddingHorizontalXl,
+                color: context.accentColor,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -4,8 +4,8 @@ import '../../../../core/core.dart';
 import '../../../../shared/shared.dart';
 import '../../../catalog/data/restaurant.dart';
 
-/// Narrow restaurant card for the sideways-scrolling "Recommended" row.
-/// The wide one for lists is [RestaurantCard].
+/// Low, wide restaurant card: the picture on the left, the text next to it.
+/// The one with the big picture is [RestaurantCard].
 class RecommendedCard extends StatelessWidget {
   const RecommendedCard({
     super.key,
@@ -20,76 +20,79 @@ class RecommendedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final details = AppTextStyles.labelMedium(color: context.textSecondaryColor);
 
-    return SizedBox(
-      width: AppSpacing.compactCardWidth,
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
+    return PressableCard(
+      onTap: onTap,
+      child: Padding(
+        padding: AppSpacing.paddingAllMd,
+        child: Row(
+          spacing: AppSpacing.md,
+          children: [
+            AppCachedImage(
+              imageUrl: restaurant.coverImage,
+              width: AppSpacing.thumbnailMd,
+              height: AppSpacing.thumbnailMd,
+              borderRadius: AppSpacing.radiusMd,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.xs,
                 children: [
-                  AppCachedImage(
-                    imageUrl: restaurant.coverImage,
-                    width: AppSpacing.compactCardWidth,
-                    height: AppSpacing.compactCardImageHeight,
+                  Text(
+                    restaurant.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.titleLarge(
+                      color: context.textPrimaryColor,
+                    ),
                   ),
-                  if (!restaurant.isOpen)
-                    const Positioned(
-                      top: AppSpacing.sm,
-                      left: AppSpacing.sm,
-                      child: AppTag(
-                        label: AppStrings.closed,
-                        color: AppColors.darkGrey,
+                  if (restaurant.categories.isNotEmpty)
+                    Text(
+                      restaurant.categoryNames,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.bodySmall(
+                        color: context.textSecondaryColor,
                       ),
                     ),
+                  // Wrap: goes to a second line when the text is too wide.
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      RatingLabel(
+                        rating: restaurant.rating,
+                        count: restaurant.ratingCount,
+                      ),
+                      if (!restaurant.isOpen)
+                        const AppTag(
+                          label: AppStrings.closed,
+                          color: AppColors.darkGrey,
+                        ),
+                    ],
+                  ),
+                  Wrap(
+                    spacing: AppSpacing.md,
+                    children: [
+                      Text(
+                        formatDeliveryTime(
+                          restaurant.deliveryTimeMin,
+                          restaurant.deliveryTimeMax,
+                        ),
+                        style: details,
+                      ),
+                      Text(
+                        formatDeliveryFee(restaurant.deliveryFee),
+                        style: details,
+                      ),
+                    ],
+                  ),
                 ],
               ),
-              Padding(
-                padding: AppSpacing.paddingAllMd,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      restaurant.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleLarge(
-                        color: context.textPrimaryColor,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: [
-                        RatingLabel(rating: restaurant.rating),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            formatDeliveryTime(
-                              restaurant.deliveryTimeMin,
-                              restaurant.deliveryTimeMax,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: details,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      formatDeliveryFee(restaurant.deliveryFee),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: details,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: context.accentTextColor),
+          ],
         ),
       ),
     );

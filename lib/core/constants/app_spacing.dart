@@ -94,11 +94,12 @@ class AppSpacing {
   static const double cardImageHeight = 160.0;
   static const double bannerHeight = 200.0;
 
-  // ─── Horizontal cards (home screen) ────────────────────────────
-  static const double compactCardWidth = 220.0;
-  static const double compactCardImageHeight = 120.0;
-  static const double dishCardWidth = 150.0;
-  static const double dishCardImageHeight = 100.0;
+  // ─── Home screen ───────────────────────────────────────────────
+  static const double bannerPictureWidth = 150.0;
+  static const double bannerSkeletonHeight = 150.0;
+  static const double dishCardWidth = 168.0;
+  static const double dishCardImageHeight = 110.0;
+  static const double dishCardSkeletonHeight = 250.0;
 
   // ─── Component Sizes ───────────────────────────────────────────
   static const double buttonHeight = 52.0;
@@ -107,6 +108,7 @@ class AppSpacing {
   static const double appBarHeight = 56.0;
   static const double bottomBarHeight = 64.0;
   static const double chipHeight = 36.0;
+  static const double tabLineHeight = 3.0;
 
   // ─── Animation Durations ───────────────────────────────────────
   static const Duration durationFast = Duration(milliseconds: 150);
