@@ -118,6 +118,42 @@ Json addressJson({
       'is_default': isDefault,
     };
 
+/// 2 bowls of ₹180 + ₹20 delivery.
+Json orderJson({
+  int id = 12,
+  String status = 'placed',
+  int? restaurantId = 3,
+  String restaurantName = 'Wok Express',
+}) =>
+    {
+      'id': id,
+      'status': status,
+      'can_cancel': status == 'placed',
+      'restaurant': restaurantId,
+      'restaurant_name': restaurantName,
+      'items': [
+        {
+          'id': 1,
+          'menu_item': 11,
+          'name': 'Chilli Chicken Bowl',
+          'is_veg': false,
+          'price': '180.00',
+          'quantity': 2,
+          'total': '360.00',
+        },
+      ],
+      'item_total': '360.00',
+      'delivery_fee': '20.00',
+      'total': '380.00',
+      'payment_method': 'cash',
+      'address_label': 'home',
+      'address': 'Flat 12, Main Market Road, Near SBI Bank, '
+          'Robertsganj 231216',
+      'contact_name': 'Asha Verma',
+      'contact_phone': '+919876543210',
+      'created_at': '2026-12-12T18:11:07.244987+05:30',
+    };
+
 /// One page of restaurants with the given ids.
 Json pageJson(List<int> ids, {int? count, bool hasMore = false}) => {
       'count': count ?? ids.length,
