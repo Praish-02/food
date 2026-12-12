@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/token_storage.dart';
+import '../../notifications/push_registration.dart';
 import '../data/app_user.dart';
 import '../data/auth_repository.dart';
 
@@ -96,6 +97,8 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> logout() async {
+    // First, because Django only does this for somebody who is logged in.
+    await ref.read(pushRegistrationProvider).remove();
     await _repo.logout();
     state = const AuthState.loggedOut();
   }

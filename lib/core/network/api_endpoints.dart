@@ -35,7 +35,7 @@ class ApiEndpoints {
   static String order(int id) => '/orders/$id/';
   static String cancelOrder(int id) => '/orders/$id/cancel/';
 
-  // ─── FCM ────────────────────────────────────────────────────────
-  // TODO: Add FCM token registration endpoint when confirmed.
-  // static const String registerFcmToken = '/devices/fcm/';
+  // ─── Notifications ──────────────────────────────────────────────
+  static const String devices = '/devices/';
+  static const String removeDevice = '/devices/remove/';
 }

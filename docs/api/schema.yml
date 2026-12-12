@@ -380,6 +380,54 @@ paths:
                 items:
                   $ref: '#/components/schemas/Category'
           description: ''
+  /api/v1/devices/:
+    post:
+      operationId: api_v1_devices_create
+      description: Send my notifications to this phone. The app does this after the
+        login and every time it starts.
+      tags:
+      - Notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Device'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Device'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Device'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/devices/remove/:
+    post:
+      operationId: api_v1_devices_remove_create
+      description: No more notifications on this phone. The app does this before the
+        logout.
+      tags:
+      - Notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceToken'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeviceToken'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeviceToken'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/home/:
     get:
       operationId: api_v1_home_retrieve
@@ -1007,6 +1055,14 @@ components:
       - id
       - label
       - pincode
+    AppEnum:
+      enum:
+      - customer
+      - restaurant
+      type: string
+      description: |-
+        * `customer` - Customer app
+        * `restaurant` - Restaurant app
     AuthResponse:
       type: object
       properties:
@@ -1065,6 +1121,33 @@ components:
       - id
       - name
       - slug
+    Device:
+      type: object
+      properties:
+        token:
+          type: string
+          description: From Firebase, in the app.
+          maxLength: 512
+        app:
+          allOf:
+          - $ref: '#/components/schemas/AppEnum'
+          description: |-
+            Which of the two apps this is.
+
+            * `customer` - Customer app
+            * `restaurant` - Restaurant app
+      required:
+      - app
+      - token
+    DeviceToken:
+      type: object
+      properties:
+        token:
+          type: string
+          description: From Firebase, in the app.
+          maxLength: 512
+      required:
+      - token
     Error:
       type: object
       properties:
