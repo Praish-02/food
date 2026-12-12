@@ -31,9 +31,9 @@ class ApiEndpoints {
   static const String cartSync = '/cart/sync/';
 
   // ─── Orders ─────────────────────────────────────────────────────
-  // TODO: Add order endpoints when confirmed by backend engineer.
-  // static const String orders = '/orders/';
-  // static const String placeOrder = '/orders/place/';
+  static const String orders = '/orders/';
+  static String order(int id) => '/orders/$id/';
+  static String cancelOrder(int id) => '/orders/$id/cancel/';
 
   // ─── FCM ────────────────────────────────────────────────────────
   // TODO: Add FCM token registration endpoint when confirmed.

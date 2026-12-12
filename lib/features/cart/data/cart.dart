@@ -32,6 +32,7 @@ class Cart {
     this.restaurantId,
     this.restaurantName = '',
     this.items = const [],
+    this.requestId,
   });
 
   factory Cart.fromJson(Map<String, dynamic> json) => Cart(
@@ -41,6 +42,7 @@ class Cart {
           for (final item in json['items'] as List)
             CartItem.fromJson(item as Map<String, dynamic>),
         ],
+        requestId: json['request_id'] as String?,
       );
 
   /// The most you can order of one dish.
@@ -50,6 +52,11 @@ class Cart {
   final int? restaurantId;
   final String restaurantName;
   final List<CartItem> items;
+
+  /// A random id that goes with the order, or null before the first try.
+  /// Trying again sends the same one, so Django never saves the order twice.
+  /// Other dishes are another order: then it is null again.
+  final String? requestId;
 
   bool get isEmpty => items.isEmpty;
 
@@ -95,8 +102,16 @@ class Cart {
             quantity: item.quantity,
           ),
       ],
+      requestId: requestId,
     );
   }
+
+  Cart withRequestId(String? id) => Cart(
+        restaurantId: restaurantId,
+        restaurantName: restaurantName,
+        items: items,
+        requestId: id,
+      );
 
   /// Leaves out the dishes with quantity 0. Without any dish left, the cart
   /// doesn't belong to a restaurant anymore either.
@@ -117,5 +132,6 @@ class Cart {
         'restaurant_id': restaurantId,
         'restaurant_name': restaurantName,
         'items': [for (final item in items) item.toJson()],
+        'request_id': requestId,
       };
 }

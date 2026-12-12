@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../constants/app_strings.dart';
 
 /// ₹180, or ₹79.50 when there are paise. Never rounds the price.
@@ -24,6 +26,10 @@ String formatPhone(String phone) => phone.replaceFirstMapped(
       RegExp(r'^\+91(\d{5})(\d{5})$'),
       (match) => '+91 ${match[1]} ${match[2]}',
     );
+
+/// "12 Dec 2026, 6:11 PM"
+String formatDateTime(DateTime time) =>
+    DateFormat('d MMM y, h:mm a').format(time);
 
 /// "20-30 min", or "30 min" when both are the same.
 String formatDeliveryTime(int min, int max) =>

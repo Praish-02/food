@@ -395,6 +395,122 @@ paths:
               schema:
                 $ref: '#/components/schemas/Home'
           description: ''
+  /api/v1/orders/:
+    get:
+      operationId: api_v1_orders_list
+      description: My orders, the newest first.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results per page (default 10, max 50).
+        schema:
+          type: integer
+      tags:
+      - Orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderList'
+          description: ''
+    post:
+      operationId: api_v1_orders_create
+      description: Place an order, paid in cash on delivery. The server calculates
+        the prices.
+      tags:
+      - Orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceOrder'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlaceOrder'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlaceOrder'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: This order was already placed (same request_id).
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Can''t be ordered like this. `code`: `address_gone`, `sold_out`,
+            `two_restaurants`, `closed`, `below_minimum` or `price_changed`.'
+  /api/v1/orders/{id}/:
+    get:
+      operationId: api_v1_orders_retrieve
+      description: One order.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/orders/{id}/cancel/:
+    post:
+      operationId: api_v1_orders_cancel_create
+      description: Cancel an order. Only possible until the restaurant accepts it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Too late. `code`: `cannot_cancel`.'
   /api/v1/restaurants/:
     get:
       operationId: api_v1_restaurants_list
@@ -547,6 +663,12 @@ paths:
       responses:
         '204':
           description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
 components:
   schemas:
     Address:
@@ -780,6 +902,160 @@ components:
       - detail
       - expires_in
       - resend_after
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+        can_cancel:
+          type: boolean
+          readOnly: true
+        restaurant:
+          type: integer
+          readOnly: true
+          nullable: true
+        restaurant_name:
+          type: string
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        item_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          readOnly: true
+        address_label:
+          allOf:
+          - $ref: '#/components/schemas/LabelEnum'
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        contact_name:
+          type: string
+          readOnly: true
+        contact_phone:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address
+      - address_label
+      - can_cancel
+      - contact_name
+      - contact_phone
+      - created_at
+      - delivery_fee
+      - id
+      - item_total
+      - items
+      - payment_method
+      - restaurant
+      - restaurant_name
+      - status
+      - total
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        menu_item:
+          type: integer
+          readOnly: true
+          nullable: true
+        name:
+          type: string
+          readOnly: true
+        is_veg:
+          type: boolean
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+          description: For one.
+        quantity:
+          type: integer
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - id
+      - is_veg
+      - menu_item
+      - name
+      - price
+      - quantity
+      - total
+    OrderLine:
+      type: object
+      properties:
+        menu_item:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          description: The id of the dish.
+        quantity:
+          type: integer
+          maximum: 20
+          minimum: 1
+      required:
+      - menu_item
+      - quantity
+    PaginatedOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
     PaginatedRestaurantListList:
       type: object
       required:
@@ -882,6 +1158,39 @@ components:
             format: email
           - type: string
             maxLength: 0
+    PaymentMethodEnum:
+      enum:
+      - cash
+      type: string
+      description: '* `cash` - Cash on delivery'
+    PlaceOrder:
+      type: object
+      properties:
+        request_id:
+          type: string
+          format: uuid
+          description: A random id for this order. Send the same one when you try
+            again, so it isn't ordered twice.
+        address:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          description: The id of one of the user's addresses.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        expected_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: The total the user saw, with the delivery fee.
+      required:
+      - address
+      - expected_total
+      - items
+      - request_id
     PopularDish:
       type: object
       description: A dish plus the restaurant it belongs to.
@@ -1172,6 +1481,22 @@ components:
           type: string
       required:
       - phone
+    StatusEnum:
+      enum:
+      - placed
+      - accepted
+      - preparing
+      - on_the_way
+      - delivered
+      - cancelled
+      type: string
+      description: |-
+        * `placed` - Placed
+        * `accepted` - Accepted
+        * `preparing` - Preparing
+        * `on_the_way` - On the way
+        * `delivered` - Delivered
+        * `cancelled` - Cancelled
     Todoserializer:
       type: object
       properties:
