@@ -11,6 +11,7 @@ export 'extensions/widget_extensions.dart';
 export 'network/api_client.dart';
 export 'network/api_endpoints.dart';
 export 'network/api_exception.dart';
+export 'network/guard_request.dart';
 export 'storage/app_prefs.dart';
 export 'storage/token_storage.dart';
 export 'theme/app_text_styles.dart';

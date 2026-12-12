@@ -2,10 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/app_config.dart';
-import '../../../core/constants/app_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/guard_request.dart';
 import 'category.dart';
 import 'home_data.dart';
 import 'paged_result.dart';
@@ -19,12 +19,12 @@ class CatalogRepository {
 
   final Dio _dio;
 
-  Future<HomeData> getHome() => _guard(() async {
+  Future<HomeData> getHome() => guardRequest(() async {
         final res = await _dio.get<Map<String, dynamic>>(ApiEndpoints.home);
         return HomeData.fromJson(res.data!);
       });
 
-  Future<List<Category>> getCategories() => _guard(() async {
+  Future<List<Category>> getCategories() => guardRequest(() async {
         final res = await _dio.get<List<dynamic>>(ApiEndpoints.categories);
         return [
           for (final category in res.data!)
@@ -39,7 +39,7 @@ class CatalogRepository {
     int page = 1,
     CancelToken? cancelToken,
   }) =>
-      _guard(() async {
+      guardRequest(() async {
         final res = await _dio.get<Map<String, dynamic>>(
           ApiEndpoints.restaurants,
           queryParameters: {
@@ -58,23 +58,11 @@ class CatalogRepository {
 
   /// One restaurant with its menu. The error has statusCode 404 when the
   /// restaurant was removed or hidden.
-  Future<RestaurantDetail> getRestaurant(int id) => _guard(() async {
+  Future<RestaurantDetail> getRestaurant(int id) => guardRequest(() async {
         final res =
             await _dio.get<Map<String, dynamic>>(ApiEndpoints.restaurant(id));
         return RestaurantDetail.fromJson(res.data!);
       });
-
-  Future<T> _guard<T>(Future<T> Function() request) async {
-    try {
-      return await request();
-    } on DioException catch (e) {
-      throw ApiException.fromDio(e);
-    } on TypeError {
-      // Django's answer didn't have the expected fields, for example because
-      // the app is older than the server. Show an error instead of crashing.
-      throw const ApiException(message: AppStrings.unexpectedResponse);
-    }
-  }
 }
 
 final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {

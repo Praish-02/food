@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../constants/app_strings.dart';
+
 /// The one error type every API call throws, so screens only need [message].
 ///
 /// Django answers errors as {"detail": "...", "code": "...", "retry_after": 30},
@@ -30,7 +32,11 @@ class ApiException implements Exception {
     final body = data is Map ? data : const {};
     final retryAfter = body['retry_after'];
     return ApiException(
-      message: _messageFrom(body) ?? 'Something went wrong (${res.statusCode}).',
+      // For a 401, Django only says something technical about a token.
+      message: res.statusCode == 401
+          ? AppStrings.loginExpired
+          : _messageFrom(body) ??
+              'Something went wrong (${res.statusCode}).',
       statusCode: res.statusCode,
       code: body['code']?.toString(),
       retryAfter: retryAfter is int

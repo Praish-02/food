@@ -6,6 +6,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/guard_request.dart';
 import '../../../core/storage/token_storage.dart';
 import 'app_user.dart';
 
@@ -18,7 +19,7 @@ class AuthRepository {
   final TokenStorage _storage;
 
   /// Step 1 of login AND signup.
-  Future<OtpSent> sendOtp(String phone) => _guard(() async {
+  Future<OtpSent> sendOtp(String phone) => guardRequest(() async {
         final res = await _dio.post<Map<String, dynamic>>(
           ApiEndpoints.sendOtp,
           data: {'phone': phone},
@@ -33,7 +34,8 @@ class AuthRepository {
       });
 
   /// Step 2. A new number is signed up here. Saves the tokens.
-  Future<VerifyOtpResult> verifyOtp(String phone, String otp) => _guard(() async {
+  Future<VerifyOtpResult> verifyOtp(String phone, String otp) =>
+      guardRequest(() async {
         final res = await _dio.post<Map<String, dynamic>>(
           ApiEndpoints.verifyOtp,
           data: {'phone': phone, 'otp': otp},
@@ -49,14 +51,14 @@ class AuthRepository {
         );
       });
 
-  Future<AppUser> getMe() => _guard(() async {
+  Future<AppUser> getMe() => guardRequest(() async {
         final res = await _dio.get<Map<String, dynamic>>(ApiEndpoints.userMe);
         return AppUser.fromJson(res.data!);
       });
 
   /// Changes only the fields that are passed. An empty email removes it.
   Future<AppUser> updateProfile({String? name, String? email}) =>
-      _guard(() async {
+      guardRequest(() async {
         final res = await _dio.patch<Map<String, dynamic>>(
           ApiEndpoints.userMe,
           // `?value` leaves the key out when the value is null.
@@ -85,14 +87,6 @@ class AuthRepository {
 
   /// True when tokens are saved, i.e. the user doesn't need to log in again.
   Future<bool> hasSession() => _storage.hasSession();
-
-  Future<T> _guard<T>(Future<T> Function() request) async {
-    try {
-      return await request();
-    } on DioException catch (e) {
-      throw ApiException.fromDio(e);
-    }
-  }
 }
 
 class OtpSent {
