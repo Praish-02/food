@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food/core/core.dart';
+import 'package:food/features/notifications/push_messages.dart';
 import 'package:food/main.dart';
 
+import 'fake_push.dart';
 import 'fake_server.dart';
 
 /// Phone settings that live in memory instead of in Hive.
@@ -42,6 +44,7 @@ extension PumpApp on WidgetTester {
     bool onboardingSeen = true,
     bool loggedIn = false,
     FakePrefs? prefs,
+    FakePushMessages? push,
     ThemeMode? brightness,
     Size phoneSize = const Size(412, 915),
   }) async {
@@ -62,6 +65,9 @@ extension PumpApp on WidgetTester {
             prefs ?? FakePrefs(onboardingSeen: onboardingSeen),
           ),
           dioProvider.overrideWithValue(server.dio),
+          pushMessagesProvider.overrideWithValue(
+            push ?? FakePushMessages(isSetUp: false),
+          ),
         ],
         child: const FoodDashApp(),
       ),
