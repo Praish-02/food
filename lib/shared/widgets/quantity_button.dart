@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/constants/app_strings.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_text_styles.dart';
 
 /// +/- quantity control used on menu items and the cart screen.
@@ -9,16 +11,18 @@ class QuantityButton extends StatelessWidget {
   const QuantityButton({
     super.key,
     required this.quantity,
-    required this.onIncrement,
-    required this.onDecrement,
+    this.onIncrement,
+    this.onDecrement,
     this.compact = false,
     this.minQuantity = 0,
     this.maxQuantity = 20,
   });
 
   final int quantity;
-  final VoidCallback onIncrement;
-  final VoidCallback onDecrement;
+
+  /// Null = adding isn't possible: the button is grey.
+  final VoidCallback? onIncrement;
+  final VoidCallback? onDecrement;
   final bool compact;
   final int minQuantity;
   final int maxQuantity;
@@ -88,29 +92,37 @@ class _AddButton extends StatelessWidget {
     required this.compact,
   });
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: AppSpacing.borderRadiusSm,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? AppSpacing.md : AppSpacing.lg,
-            vertical: compact ? AppSpacing.xs : AppSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.primary, width: 1.5),
-            borderRadius: AppSpacing.borderRadiusSm,
-            color: AppColors.primarySurface,
-          ),
-          child: Text(
-            'ADD',
-            style: AppTextStyles.labelLarge(color: AppColors.primary),
+    final isEnabled = onPressed != null;
+    final color = isEnabled ? AppColors.primary : context.textTertiaryColor;
+
+    return Semantics(
+      container: true, // a button of its own for screen readers
+      button: true,
+      enabled: isEnabled,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: AppSpacing.borderRadiusSm,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? AppSpacing.md : AppSpacing.lg,
+              vertical: compact ? AppSpacing.xs : AppSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              border: Border.all(color: color, width: 1.5),
+              borderRadius: AppSpacing.borderRadiusSm,
+              color: isEnabled ? AppColors.primarySurface : null,
+            ),
+            child: Text(
+              AppStrings.addToCart,
+              style: AppTextStyles.labelLarge(color: color),
+            ),
           ),
         ),
       ),

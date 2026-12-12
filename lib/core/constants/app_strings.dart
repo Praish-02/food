@@ -95,6 +95,21 @@ class AppStrings {
   static const String sortName = 'Name';
   static const String restaurantNextStep =
       'The restaurant page is coming in a later step';
+  static const String back = 'Back';
+  static const String restaurantNotFound = 'Restaurant not found';
+  static const String rating = 'rating';
+  static const String ratings = 'ratings';
+  static const String minimumOrder = 'Minimum order';
+  static const String closedMessage =
+      'This restaurant is closed right now. You can look at the menu, '
+      'but you can\'t order yet.';
+  static const String vegOnly = 'Veg only';
+  static const String menuEmpty = 'No dishes yet';
+  static const String menuEmptySubtitle =
+      'This restaurant hasn\'t added its menu yet.';
+  static const String bestseller = 'Bestseller';
+  static const String soldOut = 'Sold out';
+  static const String cartNextStep = 'Cart is coming in the next step';
   static const String addToCart = 'ADD';
   static const String viewCart = 'View Cart';
   static const String items = 'items';

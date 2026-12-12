@@ -172,21 +172,19 @@ class _ThemeShowcaseState extends State<ThemeShowcase> {
               isVeg: true,
               isBestseller: true,
               quantity: _quantity,
-              onIncrement: () => setState(() => _quantity++),
-              onDecrement: () => setState(() {
+              onAdd: () => setState(() => _quantity++),
+              onRemove: () => setState(() {
                 if (_quantity > 0) _quantity--;
               }),
             ),
             const Divider(height: 1),
-            MenuItemTile(
+            const MenuItemTile(
               name: 'Chicken Biryani',
               price: 299,
               description: 'Aromatic basmati rice layered with tender chicken',
               imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/sample',
               isVeg: false,
-              quantity: 0,
-              onIncrement: () {},
-              onDecrement: () {},
+              isAvailable: false,
             ),
             const SizedBox(height: AppSpacing.xxl),
 
