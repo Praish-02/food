@@ -138,6 +138,43 @@ void main() {
     expect(find.text(AppStrings.cartComingSoon), findsNothing);
   });
 
+  group('light and dark', () {
+    Brightness brightness(WidgetTester tester) =>
+        Theme.of(tester.element(find.byType(HomeScreen))).brightness;
+
+    testWidgets('the button switches, and the choice is saved',
+        (tester) async {
+      final prefs = FakePrefs();
+      await tester.pumpApp(server, prefs: prefs);
+      expect(brightness(tester), Brightness.light);
+
+      await tester.tap(find.byTooltip(AppStrings.useDarkMode));
+      await tester.runFrames();
+      expect(brightness(tester), Brightness.dark);
+      expect(prefs.themeMode, ThemeMode.dark);
+
+      await tester.tap(find.byTooltip(AppStrings.useLightMode));
+      await tester.runFrames();
+      expect(brightness(tester), Brightness.light);
+      expect(prefs.themeMode, ThemeMode.light);
+    });
+
+    testWidgets('the saved choice wins from the setting of the phone',
+        (tester) async {
+      await tester.pumpApp(
+        server,
+        prefs: FakePrefs(themeMode: ThemeMode.light),
+        brightness: ThemeMode.dark,
+      );
+      expect(brightness(tester), Brightness.light);
+    });
+
+    testWidgets('without a choice it follows the phone', (tester) async {
+      await tester.pumpApp(server, brightness: ThemeMode.dark);
+      expect(brightness(tester), Brightness.dark);
+    });
+  });
+
   group('from Home', () {
     // The bottom bar also has a Cart and a Profile button.
     Finder inHeader(Finder matching) =>

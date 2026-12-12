@@ -31,7 +31,7 @@ class FoodDashApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
       // The colour of the phone's clock and battery on screens without a dark
       // header. AppHeader and AppBar choose white for themselves.

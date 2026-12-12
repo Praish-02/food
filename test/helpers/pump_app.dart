@@ -9,13 +9,19 @@ import 'fake_server.dart';
 
 /// Phone settings that live in memory instead of in Hive.
 class FakePrefs implements AppPrefs {
-  FakePrefs({this.onboardingSeen = true});
+  FakePrefs({this.onboardingSeen = true, this.themeMode = ThemeMode.system});
 
   @override
   bool onboardingSeen;
 
   @override
   Future<void> setOnboardingSeen() async => onboardingSeen = true;
+
+  @override
+  ThemeMode themeMode;
+
+  @override
+  Future<void> setThemeMode(ThemeMode mode) async => themeMode = mode;
 }
 
 extension PumpApp on WidgetTester {
@@ -25,6 +31,7 @@ extension PumpApp on WidgetTester {
     FakeServer server, {
     bool onboardingSeen = true,
     bool loggedIn = false,
+    FakePrefs? prefs,
     ThemeMode? brightness,
     Size phoneSize = const Size(412, 915),
   }) async {
@@ -41,8 +48,9 @@ extension PumpApp on WidgetTester {
     await pumpWidget(
       ProviderScope(
         overrides: [
-          appPrefsProvider
-              .overrideWithValue(FakePrefs(onboardingSeen: onboardingSeen)),
+          appPrefsProvider.overrideWithValue(
+            prefs ?? FakePrefs(onboardingSeen: onboardingSeen),
+          ),
           dioProvider.overrideWithValue(server.dio),
         ],
         child: const FoodDashApp(),

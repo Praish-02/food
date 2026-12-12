@@ -34,7 +34,7 @@ class HomeHeader extends StatelessWidget {
   }
 }
 
-/// "Hello, Asha", the cart button and the profile button.
+/// "Hello, Asha" and the buttons for light/dark, the cart and the profile.
 class _GreetingRow extends ConsumerWidget {
   const _GreetingRow();
 
@@ -66,30 +66,56 @@ class _GreetingRow extends ConsumerWidget {
               ),
               Text(
                 AppStrings.homeHeading,
-                maxLines: 1,
+                maxLines: 2, // needed on narrow phones
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.bodySmall(color: AppColors.onHeaderMuted),
               ),
             ],
           ),
         ),
-        AppIconButton(
-          icon: Icons.shopping_cart_outlined,
-          color: AppColors.onHeader,
-          tooltip: AppStrings.cart,
-          badgeCount: ref.watch(cartItemCountProvider),
-          onPressed: () => context.go(AppRoutes.cart),
-        ),
-        IconButton(
-          tooltip: AppStrings.profile,
-          padding: EdgeInsets.zero,
-          // Guests log in first. push, so that back returns to Home.
-          onPressed: () => auth.isLoggedIn
-              ? context.go(AppRoutes.profile)
-              : context.push(AppRoutes.loginThen(AppRoutes.profile)),
-          icon: _Avatar(name: auth.isLoggedIn ? name : ''),
+        // In a Row of their own, without space in between: that leaves more
+        // room for the name.
+        Row(
+          children: [
+            const _LightDarkButton(),
+            AppIconButton(
+              icon: Icons.shopping_cart_outlined,
+              color: AppColors.onHeader,
+              tooltip: AppStrings.cart,
+              badgeCount: ref.watch(cartItemCountProvider),
+              onPressed: () => context.go(AppRoutes.cart),
+            ),
+            IconButton(
+              tooltip: AppStrings.profile,
+              padding: EdgeInsets.zero,
+              // Guests log in first. push, so that back returns to Home.
+              onPressed: () => auth.isLoggedIn
+                  ? context.go(AppRoutes.profile)
+                  : context.push(AppRoutes.loginThen(AppRoutes.profile)),
+              icon: _Avatar(name: auth.isLoggedIn ? name : ''),
+            ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+/// A moon in light mode, a sun in dark mode. Tapping it switches.
+class _LightDarkButton extends ConsumerWidget {
+  const _LightDarkButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = context.isDark;
+
+    return AppIconButton(
+      icon: isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+      color: AppColors.onHeader,
+      tooltip: isDark ? AppStrings.useLightMode : AppStrings.useDarkMode,
+      onPressed: () => ref
+          .read(themeModeProvider.notifier)
+          .choose(isDark ? ThemeMode.light : ThemeMode.dark),
     );
   }
 }

@@ -65,6 +65,8 @@ class AppStrings {
   static const String bannerTitle = 'Asian & street food, delivered fast';
   static const String orderNow = 'Order now';
   static const String all = 'All';
+  static const String useLightMode = 'Switch to light mode';
+  static const String useDarkMode = 'Switch to dark mode';
   static const String recommended = 'Recommended';
   static const String popularDishes = 'Special for you';
   static const String homeEmpty = 'Nothing here yet';
