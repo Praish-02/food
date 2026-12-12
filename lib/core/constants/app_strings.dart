@@ -158,15 +158,48 @@ class AppStrings {
 
   // ─── Checkout ───────────────────────────────────────────────────
   static const String checkout = 'Checkout';
-  static const String checkoutNextStep =
-      'Checkout is coming in the next step';
   static const String deliveryAddress = 'Delivery Address';
   static const String addAddress = 'Add Address';
   static const String changeAddress = 'Change';
   static const String orderSummary = 'Order Summary';
   static const String paymentMethod = 'Payment Method';
   static const String placeOrder = 'Place Order';
+  static const String cashOnDelivery = 'Cash on delivery';
+  static const String cashOnDeliveryInfo =
+      'Pay the rider when your food arrives.';
   static const String useCurrentLocation = 'Use current location';
+
+  // ─── Orders ─────────────────────────────────────────────────────
+  static const String order = 'Order';
+  static const String myOrders = 'My Orders';
+  static const String noOrders = 'No orders yet';
+  static const String noOrdersSubtitle =
+      'Your orders will appear here, so you can follow them.';
+  static const String orderPlaced = 'Order placed!';
+  static const String orderPlacedInfo =
+      'You can follow it here, or later in your profile under My Orders.';
+  static const String cancelOrder = 'Cancel order';
+  static const String cancelOrderTitle = 'Cancel this order?';
+  static const String cancelOrderMessage =
+      'This is only possible until the restaurant accepts it.';
+  static const String keepOrder = 'Keep order';
+  static const String orderCancelled = 'Order cancelled';
+  static const String statusPlaced = 'Placed';
+  static const String statusPlacedInfo =
+      'Waiting for the restaurant to accept your order.';
+  static const String statusAccepted = 'Accepted';
+  static const String statusAcceptedInfo = 'The restaurant has your order.';
+  static const String statusPreparing = 'Preparing';
+  static const String statusPreparingInfo = 'Your food is being prepared.';
+  static const String statusOnTheWay = 'On the way';
+  static const String statusOnTheWayInfo = 'The rider is coming to you.';
+  static const String statusDelivered = 'Delivered';
+  static const String statusDeliveredInfo = 'Enjoy your meal!';
+  static const String statusCancelled = 'Cancelled';
+  static const String statusCancelledInfo = 'You don\'t have to pay anything.';
+  static const String statusUnknown = 'In progress';
+  static const String statusUnknownInfo =
+      'Update the app to see how far your order is.';
 
   // ─── Profile ────────────────────────────────────────────────────
   static const String profile = 'Profile';

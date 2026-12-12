@@ -78,6 +78,12 @@ class ProfileScreen extends ConsumerWidget {
                   title: Text('Role: ${user.role}'),
                 ),
                 ListTile(
+                  leading: const Icon(Icons.receipt_long_outlined),
+                  title: const Text(AppStrings.myOrders),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(AppRoutes.orders),
+                ),
+                ListTile(
                   leading: const Icon(Icons.location_on_outlined),
                   title: const Text(AppStrings.savedAddresses),
                   trailing: const Icon(Icons.chevron_right_rounded),

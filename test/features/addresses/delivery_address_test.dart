@@ -18,6 +18,7 @@ import 'package:food/features/catalog/data/menu_item.dart';
 import 'package:food/features/home/presentation/home_screen.dart';
 import 'package:food/features/home/presentation/widgets/home_banner.dart';
 import 'package:food/features/home/presentation/widgets/home_header.dart';
+import 'package:food/features/orders/presentation/checkout_screen.dart';
 import 'package:food/shared/shared.dart';
 import 'package:go_router/go_router.dart';
 
@@ -401,7 +402,8 @@ void main() {
       expect(inCart(find.textContaining('Flat 12')), findsNothing);
 
       await checkOut(tester);
-      expect(find.text(AppStrings.checkoutNextStep), findsOneWidget);
+      expect(find.byType(CheckoutScreen), findsOneWidget);
+      expect(inCart(find.textContaining('Office 3')), findsOneWidget);
     });
 
     testWidgets('Checkout without an address opens the form', (tester) async {

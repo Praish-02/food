@@ -24,6 +24,13 @@ class AppRoutes {
   /// For a new address. To change one use [editAddress].
   static const String addressForm = '/addresses/form';
 
+  /// The last step before ordering.
+  static const String checkout = '/checkout';
+  static const String orders = '/orders';
+
+  /// Pattern for the router. To open an order use [order].
+  static const String orderPattern = '/orders/:id';
+
   /// Debug builds only.
   static const String devTheme = '/dev/theme';
 
@@ -32,6 +39,12 @@ class AppRoutes {
 
   /// The address form, filled in: /addresses/form?id=2
   static String editAddress(int id) => '$addressForm?id=$id';
+
+  /// One order: /orders/12
+  static String order(int id) => '/orders/$id';
+
+  /// The same, right after ordering.
+  static String orderPlaced(int id) => '${order(id)}?placed=true';
 
   /// The restaurant list with filters already set, for example
   /// /restaurants?category=noodles&open=true

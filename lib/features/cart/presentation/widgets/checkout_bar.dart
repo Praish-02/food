@@ -24,8 +24,7 @@ class CheckoutBar extends ConsumerWidget {
     } else if (ref.read(deliveryAddressProvider).valueOrNull == null) {
       changeDeliveryAddress(context, ref);
     } else {
-      // TODO(checkout): the payment, and placing the order.
-      context.showSnackBar(AppStrings.checkoutNextStep);
+      context.push(AppRoutes.checkout);
     }
   }
 

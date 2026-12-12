@@ -15,6 +15,9 @@ import '../features/cart/presentation/cart_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
+import '../features/orders/presentation/checkout_screen.dart';
+import '../features/orders/presentation/order_list_screen.dart';
+import '../features/orders/presentation/order_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/restaurant/presentation/restaurant_detail_screen.dart';
 import '../features/restaurant/presentation/restaurant_list_screen.dart';
@@ -33,12 +36,14 @@ const _entryRoutes = {
 /// Screens that need a login. Guests are sent to the login screen first.
 /// On the right is the screen that opens after that: for the addresses it is
 /// the profile, so that there is a screen to go back to.
-/// Add checkout and orders here when they exist.
 const _protectedRoutes = {
   AppRoutes.profile: AppRoutes.profile,
   AppRoutes.profileSetup: AppRoutes.profileSetup,
   AppRoutes.addresses: AppRoutes.profile,
   AppRoutes.addressForm: AppRoutes.profile,
+  AppRoutes.checkout: AppRoutes.cart,
+  AppRoutes.orders: AppRoutes.profile,
+  AppRoutes.orderPattern: AppRoutes.profile,
 };
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -134,6 +139,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.addressForm,
         builder: (_, state) => AddressFormScreen(
           addressId: int.tryParse(state.uri.queryParameters['id'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.checkout,
+        builder: (_, _) => const CheckoutScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.orders,
+        builder: (_, _) => const OrderListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.orderPattern,
+        builder: (_, state) => OrderScreen(
+          // No order has id 0: a broken link shows "not found".
+          orderId: int.tryParse(state.pathParameters['id']!) ?? 0,
+          justPlaced: state.uri.queryParameters['placed'] == 'true',
         ),
       ),
       if (kDebugMode)

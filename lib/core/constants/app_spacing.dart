@@ -110,6 +110,8 @@ class AppSpacing {
   static const double chipHeight = 36.0;
   static const double tabLineHeight = 3.0;
   static const double addressCardSkeletonHeight = 170.0;
+  static const double orderCardSkeletonHeight = 120.0;
+  static const double orderSkeletonHeight = 220.0;
 
   // ─── Animation Durations ───────────────────────────────────────
   static const Duration durationFast = Duration(milliseconds: 150);
