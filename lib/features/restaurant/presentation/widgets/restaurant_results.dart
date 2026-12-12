@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -54,7 +52,12 @@ class RestaurantResults extends ConsumerWidget {
             state.items.length + (state.items.isEmpty || state.hasMore ? 1 : 0),
         itemBuilder: (_, index) {
           if (state.items.isEmpty) return _message(ref, state);
-          if (index == state.items.length) return _loadMoreRow(ref, state);
+          if (index == state.items.length) {
+            return LoadMoreRow(
+              error: state.loadMoreError?.message,
+              onLoadMore: ref.read(restaurantListProvider.notifier).loadMore,
+            );
+          }
 
           final restaurant = state.items[index];
           return RestaurantCard(
@@ -90,41 +93,6 @@ class RestaurantResults extends ConsumerWidget {
       icon: Icons.search_off_rounded,
       actionText: hasFilters ? AppStrings.clearFilters : null,
       onAction: hasFilters ? onClearFilters : null,
-    );
-  }
-
-  Widget _loadMoreRow(WidgetRef ref, RestaurantListState state) {
-    final loadMore = ref.read(restaurantListProvider.notifier).loadMore;
-
-    if (state.loadMoreError != null) {
-      // Not again by itself, or it would keep trying without internet.
-      return Padding(
-        padding: AppSpacing.paddingAllLg,
-        child: Column(
-          children: [
-            Text(
-              state.loadMoreError!.message,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium(),
-            ),
-            TextButton(
-              onPressed: loadMore,
-              child: const Text(AppStrings.retry),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // A ListView only builds the rows that are (almost) visible. So when this
-    // one is built, the user is near the end: time for the next page. It can
-    // be built many times, but loadMore() ignores the extra calls.
-    // scheduleMicrotask: just after the build, because the state can't be
-    // changed during it.
-    scheduleMicrotask(loadMore);
-    return const Padding(
-      padding: AppSpacing.paddingAllXxl,
-      child: Center(child: CircularProgressIndicator()),
     );
   }
 }

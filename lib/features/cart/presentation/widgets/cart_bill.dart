@@ -25,19 +25,14 @@ class CartBill extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.md,
           children: [
-            _BillRow(
+            BillRow(
               label: AppStrings.itemTotal,
               value: formatPrice(itemTotal),
             ),
             if (restaurant != null) ...[
-              _BillRow(
-                label: AppStrings.deliveryFee,
-                value: restaurant.deliveryFee > 0
-                    ? formatPrice(restaurant.deliveryFee)
-                    : AppStrings.free,
-              ),
+              BillRow.deliveryFee(restaurant.deliveryFee),
               const Divider(height: 1),
-              _BillRow(
+              BillRow(
                 label: AppStrings.grandTotal,
                 value: formatPrice(itemTotal + restaurant.deliveryFee),
                 isTotal: true,
@@ -57,41 +52,6 @@ class CartBill extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _BillRow extends StatelessWidget {
-  const _BillRow({
-    required this.label,
-    required this.value,
-    this.isTotal = false,
-  });
-
-  final String label;
-  final String value;
-  final bool isTotal;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: AppSpacing.md,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: isTotal
-                ? AppTextStyles.titleLarge(color: context.textPrimaryColor)
-                : AppTextStyles.bodyMedium(color: context.textSecondaryColor),
-          ),
-        ),
-        Text(
-          value,
-          style: isTotal
-              ? AppTextStyles.price(color: context.priceColor)
-              : AppTextStyles.bodyMedium(color: context.textPrimaryColor),
-        ),
-      ],
     );
   }
 }

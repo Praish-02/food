@@ -7,9 +7,8 @@ import '../../../../core/core.dart';
 import '../../../../shared/shared.dart';
 import '../../../addresses/application/address_controller.dart';
 import '../../../addresses/application/delivery_address.dart';
-import '../../../addresses/data/address.dart';
 import '../../../addresses/presentation/change_delivery_address.dart';
-import '../../../addresses/presentation/widgets/address_label_view.dart';
+import '../../../addresses/presentation/widgets/address_details.dart';
 import '../../../auth/application/auth_controller.dart';
 import 'cart_message.dart';
 
@@ -24,107 +23,46 @@ class CartAddress extends ConsumerWidget {
     final address = ref.watch(deliveryAddressProvider);
     void change() => changeDeliveryAddress(context, ref);
 
-    return Card(
-      child: Padding(
-        padding: AppSpacing.paddingAllLg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpacing.sm,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    AppStrings.deliveryAddress,
-                    style: AppTextStyles.titleLarge(
-                      color: context.textPrimaryColor,
-                    ),
-                  ),
-                ),
-                if (address.valueOrNull != null)
-                  TextButton(
-                    onPressed: change,
-                    child: const Text(AppStrings.changeAddress),
-                  ),
-              ],
-            ),
-            if (!isLoggedIn)
-              _Question(
-                text: AppStrings.loginForAddress,
-                buttonText: AppStrings.logIn,
-                // push, so that back returns to the cart.
-                onPressed: () =>
-                    context.push(AppRoutes.loginThen(AppRoutes.cart)),
-              )
-            else
-              switch (address) {
-                AsyncData(value: final address?) =>
-                  _AddressDetails(address: address),
-                AsyncData() => _Question(
-                    text: AppStrings.noAddressesSubtitle,
-                    buttonText: AppStrings.addAddress,
-                    onPressed: change,
-                  ),
-                AsyncValue(hasError: true, isLoading: false, :final error) =>
-                  _Question(
-                    text: error is ApiException
-                        ? error.message
-                        : AppStrings.somethingWentWrong,
-                    buttonText: AppStrings.retry,
-                    onPressed: () => ref.invalidate(addressesProvider),
-                  ),
-                _ => const ShimmerLoader(
-                    child: ShimmerBox(
-                      width: double.infinity,
-                      height: AppSpacing.massive,
-                    ),
-                  ),
-              },
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AddressDetails extends StatelessWidget {
-  const _AddressDetails({required this.address});
-
-  final Address address;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.sm,
+    return TitledCard(
+      title: AppStrings.deliveryAddress,
+      actionText: AppStrings.changeAddress,
+      onAction: address.valueOrNull != null ? change : null,
       children: [
-        Icon(address.label.icon, color: context.accentTextColor),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
-            children: [
-              Text(
-                address.label.text,
-                style: AppTextStyles.titleMedium(
-                  color: context.textPrimaryColor,
+        if (!isLoggedIn)
+          _Question(
+            text: AppStrings.loginForAddress,
+            buttonText: AppStrings.logIn,
+            // push, so that back returns to the cart.
+            onPressed: () => context.push(AppRoutes.loginThen(AppRoutes.cart)),
+          )
+        else
+          switch (address) {
+            AsyncData(value: final address?) => AddressDetails(
+                label: address.label,
+                address: address.oneLine,
+                contactName: address.contactName,
+                contactPhone: address.contactPhone,
+              ),
+            AsyncData() => _Question(
+                text: AppStrings.noAddressesSubtitle,
+                buttonText: AppStrings.addAddress,
+                onPressed: change,
+              ),
+            AsyncValue(hasError: true, isLoading: false, :final error) =>
+              _Question(
+                text: error is ApiException
+                    ? error.message
+                    : AppStrings.somethingWentWrong,
+                buttonText: AppStrings.retry,
+                onPressed: () => ref.invalidate(addressesProvider),
+              ),
+            _ => const ShimmerLoader(
+                child: ShimmerBox(
+                  width: double.infinity,
+                  height: AppSpacing.massive,
                 ),
               ),
-              Text(
-                address.oneLine,
-                style: AppTextStyles.bodyMedium(
-                  color: context.textSecondaryColor,
-                ),
-              ),
-              Text(
-                '${address.contactName} • ${formatPhone(address.contactPhone)}',
-                style: AppTextStyles.bodyMedium(
-                  color: context.textSecondaryColor,
-                ),
-              ),
-            ],
-          ),
-        ),
+          },
       ],
     );
   }
