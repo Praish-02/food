@@ -12,6 +12,12 @@ class AppConfig {
   static const int connectTimeout = 15000;
   static const int receiveTimeout = 15000;
 
+  /// Restaurants per page in the list (Django allows up to 50).
+  /// To try the infinite scroll with little data, start the app with:
+  ///   flutter run --dart-define=PAGE_SIZE=3
+  static const int restaurantsPerPage =
+      int.fromEnvironment('PAGE_SIZE', defaultValue: 10);
+
   /// Google Maps API key — loaded from build config, never hardcoded.
   /// TODO: Inject via --dart-define or env variable at build time.
   static const String googleMapsApiKey = String.fromEnvironment(

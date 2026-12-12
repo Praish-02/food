@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/catalog_repository.dart';
+import '../data/category.dart';
 import '../data/home_data.dart';
 import '../data/restaurant.dart';
 
@@ -8,6 +9,11 @@ import '../data/restaurant.dart';
 /// To load it again: `ref.invalidate(homeProvider)`.
 final homeProvider = FutureProvider<HomeData>((ref) {
   return ref.watch(catalogRepositoryProvider).getHome();
+});
+
+/// All categories. Used to find the name that belongs to a slug.
+final categoriesProvider = FutureProvider<List<Category>>((ref) {
+  return ref.watch(catalogRepositoryProvider).getCategories();
 });
 
 /// One restaurant with its menu: `ref.watch(restaurantDetailProvider(3))`.

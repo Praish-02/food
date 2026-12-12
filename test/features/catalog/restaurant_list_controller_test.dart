@@ -83,7 +83,7 @@ void main() {
       unawaited(controller().loadMore());
       await settle();
       expect(state().isLoadingMore, isTrue);
-      expect(slow.query(1), {'page': '2'});
+      expect(slow.query(1), {'page': '2', 'page_size': '10'});
       await slow.answer(1, pageJson([3], count: 3));
       expect(ids(), [1, 2, 3]);
       expect(state().isLoadingMore, isFalse);
@@ -134,7 +134,7 @@ void main() {
       unawaited(controller().loadMore());
       await settle();
       expect(state().loadMoreError, isNull);
-      expect(slow.query(2), {'page': '2'}); // the same page again
+      expect(slow.query(2), {'page': '2', 'page_size': '10'}); // the same page again
       await slow.answer(2, pageJson([2]));
       expect(ids(), [1, 2]);
     });
@@ -163,7 +163,11 @@ void main() {
       expect(state().isLoading, isTrue);
       expect(ids(), isEmpty);
       await settle();
-      expect(slow.query(2), {'category': 'noodles', 'page': '1'});
+      expect(slow.query(2), {
+        'category': 'noodles',
+        'page': '1',
+        'page_size': '10',
+      });
       await slow.answer(2, pageJson([9]));
       expect(ids(), [9]);
       expect(state().page, 1);

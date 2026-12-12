@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
@@ -41,7 +42,11 @@ class CatalogRepository {
       _guard(() async {
         final res = await _dio.get<Map<String, dynamic>>(
           ApiEndpoints.restaurants,
-          queryParameters: {...query.toQueryParameters(), 'page': page},
+          queryParameters: {
+            ...query.toQueryParameters(),
+            'page': page,
+            'page_size': AppConfig.restaurantsPerPage,
+          },
           cancelToken: cancelToken,
         );
         return PagedResult.fromJson(

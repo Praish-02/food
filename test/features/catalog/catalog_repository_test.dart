@@ -46,11 +46,14 @@ void main() {
   });
 
   group('restaurant list', () {
-    test('an empty query sends only the page', () async {
+    test('an empty query sends no filters', () async {
       final (repo, server) = withAnswer(pageJson([1]));
       await repo.getRestaurants(const RestaurantQuery());
       expect(server.requests.single.uri.path, '/api/v1/restaurants/');
-      expect(server.requests.single.uri.queryParameters, {'page': '1'});
+      expect(server.requests.single.uri.queryParameters, {
+        'page': '1',
+        'page_size': '10',
+      });
     });
 
     test('a full query sends everything', () async {
@@ -74,6 +77,7 @@ void main() {
         'is_featured': 'true',
         'ordering': '-rating',
         'page': '2',
+        'page_size': '10',
       });
     });
 

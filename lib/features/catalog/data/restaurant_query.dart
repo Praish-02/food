@@ -39,7 +39,15 @@ class RestaurantQuery {
 
   final RestaurantOrdering ordering;
 
-  /// The part after the "?" in the address. Only what is set is sent.
+  /// True when something limits the list. The sort order doesn't.
+  bool get hasFilters =>
+      search.trim().isNotEmpty ||
+      categorySlug.isNotEmpty ||
+      isOpen ||
+      isPureVeg ||
+      isFeatured;
+
+  /// What is sent to Django. Only what is set is included.
   Map<String, dynamic> toQueryParameters() => {
         if (search.trim().isNotEmpty) 'search': search.trim(),
         if (categorySlug.isNotEmpty) 'category': categorySlug,
