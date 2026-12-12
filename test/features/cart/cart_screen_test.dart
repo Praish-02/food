@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food/app/routes.dart';
 import 'package:food/core/core.dart';
+import 'package:food/features/auth/presentation/login_screen.dart';
 import 'package:food/features/cart/data/cart.dart';
 import 'package:food/features/cart/presentation/cart_screen.dart';
 import 'package:food/features/cart/presentation/widgets/cart_item_tile.dart';
@@ -191,9 +192,10 @@ void main() {
       expect(find.text('₹560'), findsOneWidget);
 
       expect(canCheckOut(tester), isTrue);
+      // Guests log in first. With a login: see delivery_address_test.dart.
       await tester.tap(find.text(AppStrings.checkout));
       await tester.runFrames();
-      expect(find.text(AppStrings.checkoutNextStep), findsOneWidget);
+      expect(find.byType(LoginScreen), findsOneWidget);
     });
 
     testWidgets('removing the last dish shows the empty cart', (tester) async {

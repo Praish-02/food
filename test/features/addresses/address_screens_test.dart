@@ -566,14 +566,15 @@ void main() {
       await tester.tap(find.text(AppStrings.logout).last); // "Are you sure?"
       await tester.runFrames();
 
+      // The addresses of the next user take a while.
+      final answer = Completer<ResponseBody>();
+      onList = () => answer.future;
       await tester.enterText(find.byType(TextFormField), '9876500000');
       await tester.tap(find.text(AppStrings.sendOtp));
       await tester.runFrames();
       await tester.tap(find.text(AppStrings.verifyOtp));
       await tester.runFrames();
 
-      final answer = Completer<ResponseBody>();
-      onList = () => answer.future;
       router(tester).go(AppRoutes.profile);
       await tester.runFrames();
       await tester.scrollAndTap(find.text(AppStrings.savedAddresses));

@@ -29,6 +29,7 @@ void main() {
           }),
         ApiEndpoints.restaurants => FakeServer.json(pageJson([1])),
         ApiEndpoints.userMe => FakeServer.json(userJson),
+        ApiEndpoints.addresses => FakeServer.json([addressJson()]),
         ApiEndpoints.sendOtp => FakeServer.json({
             'detail': 'OTP sent.',
             'resend_after': 30,
@@ -69,9 +70,10 @@ void main() {
     expect(find.byType(LoginScreen), findsNothing);
   });
 
-  testWidgets('a logged-in user is greeted by name', (tester) async {
+  testWidgets('a logged-in user sees the delivery address', (tester) async {
     await tester.pumpApp(server, loggedIn: true);
-    expect(find.text('Hello, Asha Verma'), findsOneWidget);
+    expect(find.text('Home • Flat 12, Shanti Niwas'), findsOneWidget);
+    expect(find.textContaining(AppStrings.hello), findsNothing);
     await openTab(tester, AppStrings.profile);
     expect(find.byType(ProfileScreen), findsOneWidget);
     expect(find.text('+919876543210'), findsOneWidget);
@@ -100,7 +102,7 @@ void main() {
     expect(find.byType(BottomNavigationBar), findsOneWidget);
 
     await openTab(tester, AppStrings.home);
-    expect(find.text('Hello, Asha Verma'), findsOneWidget);
+    expect(find.text(AppStrings.deliverTo), findsOneWidget);
 
     // Logging out leads to the login screen, and from there back to Home.
     await openTab(tester, AppStrings.profile);
