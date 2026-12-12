@@ -67,4 +67,9 @@ class AppRoutes {
   /// The login screen, which continues to [from] afterwards.
   static String loginThen(String from) =>
       Uri(path: login, queryParameters: {'from': from}).toString();
+
+  /// The same for the profile of a new user.
+  static String profileSetupThen(String? from) => from == null
+      ? profileSetup
+      : Uri(path: profileSetup, queryParameters: {'from': from}).toString();
 }

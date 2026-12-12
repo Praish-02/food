@@ -166,7 +166,9 @@ String? _redirect(AuthState auth, AppPrefs prefs, GoRouterState state) {
   if (auth.isLoggedIn) {
     // A new user must finish the profile before anything else.
     if (auth.needsProfile) {
-      return location == AppRoutes.profileSetup ? null : AppRoutes.profileSetup;
+      return location == AppRoutes.profileSetup
+          ? null
+          : AppRoutes.profileSetupThen(state.uri.queryParameters['from']);
     }
     // Done logging in: continue to where they wanted to go, or home.
     if (_entryRoutes.contains(location)) {
