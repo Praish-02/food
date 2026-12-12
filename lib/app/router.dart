@@ -9,10 +9,14 @@ import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/profile_setup_screen.dart';
+import '../features/cart/presentation/cart_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/restaurant/presentation/restaurant_detail_screen.dart';
+import '../features/restaurant/presentation/restaurant_list_screen.dart';
+import 'main_shell.dart';
 import 'routes.dart';
 
 /// Screens for getting in. A logged-in user is sent past them.
@@ -67,13 +71,59 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.profileSetup,
         builder: (_, _) => const ProfileSetupScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (_, _) => const HomeScreen(),
+      // The tabs. MainShell draws the bottom bar around the current one.
+      // Same order as the buttons in MainShell!
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => MainShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                builder: (_, _) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.restaurants,
+                builder: (_, state) {
+                  final parameters = state.uri.queryParameters;
+                  return RestaurantListScreen(
+                    categorySlug: parameters['category'] ?? '',
+                    search: parameters['q'] ?? '',
+                    isFeatured: parameters['featured'] == 'true',
+                  );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.cart,
+                builder: (_, _) => const CartScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (_, _) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
+      // Outside the tabs, so it covers the whole screen.
       GoRoute(
-        path: AppRoutes.profile,
-        builder: (_, _) => const ProfileScreen(),
+        path: AppRoutes.restaurantPattern,
+        builder: (_, state) => RestaurantDetailScreen(
+          // No restaurant has id 0: a broken link shows "not found".
+          restaurantId: int.tryParse(state.pathParameters['id']!) ?? 0,
+        ),
       ),
       if (kDebugMode)
         GoRoute(
@@ -118,13 +168,11 @@ String? _redirect(AuthState auth, AppPrefs prefs, GoRouterState state) {
   if (!prefs.onboardingSeen) {
     return location == AppRoutes.onboarding ? null : AppRoutes.onboarding;
   }
-  if (location == AppRoutes.splash) return AppRoutes.login;
+  // Guests can browse right away. They log in from the Profile tab.
+  if (location == AppRoutes.splash) return AppRoutes.home;
   if (_protectedRoutes.contains(location)) {
     // Remember the screen, so the user lands there after logging in.
-    return Uri(
-      path: AppRoutes.login,
-      queryParameters: {'from': location},
-    ).toString();
+    return AppRoutes.loginThen(location);
   }
   return null;
 }
