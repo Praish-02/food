@@ -14,14 +14,13 @@ final dioProvider = Provider<Dio>((ref) {
     AuthInterceptor(ref.watch(tokenStorageProvider), Dio(_baseOptions())),
   );
   if (kDebugMode) {
-    // Prints every request and Django's answer in the flutter run console.
-    // Headers are left out so tokens don't end up in the logs.
+    // Prints every request's address and status in the flutter run console.
+    // Headers and bodies are left out: they can contain login tokens, and
+    // Django's answers are long. Use Swagger (/api/docs/) to look at those.
     dio.interceptors.add(
       LogInterceptor(
         requestHeader: false,
         responseHeader: false,
-        requestBody: true,
-        responseBody: true,
         logPrint: (line) => debugPrint(line.toString()),
       ),
     );
