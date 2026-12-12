@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/constants/app_strings.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'app_cached_image.dart';
+import 'app_tag.dart';
 import 'rating_chip.dart';
-import 'veg_indicator.dart';
 
-/// Restaurant card used on the Home screen list.
+/// Wide restaurant card for vertical lists.
 class RestaurantCard extends StatelessWidget {
   const RestaurantCard({
     super.key,
@@ -16,188 +18,135 @@ class RestaurantCard extends StatelessWidget {
     required this.cuisines,
     required this.rating,
     required this.deliveryTime,
-    this.distance,
+    this.deliveryFee,
     this.priceForTwo,
+    this.isOpen = true,
     this.isVeg = false,
-    this.hasOffer = false,
     this.offerText,
     this.onTap,
   });
 
   final String name;
+
+  /// Null when there is no picture.
   final String? imageUrl;
+
+  /// E.g. "Noodles, Dimsum". Can be empty.
   final String cuisines;
   final double rating;
   final String deliveryTime;
-  final String? distance;
+  final String? deliveryFee;
   final String? priceForTwo;
+  final bool isOpen;
+
+  /// True for a restaurant that is completely vegetarian.
   final bool isVeg;
-  final bool hasOffer;
   final String? offerText;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondary = context.textSecondaryColor;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.cardDark : AppColors.cardLight,
-          borderRadius: AppSpacing.borderRadiusLg,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadow,
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Image
-            Stack(
-              children: [
-                AppCachedImage(
-                  imageUrl: imageUrl,
-                  width: double.infinity,
-                  height: AppSpacing.cardImageHeight,
-                  borderRadius: AppSpacing.radiusLg,
-                ),
-
-                // Offer tag
-                if (hasOffer && offerText != null)
-                  Positioned(
-                    left: AppSpacing.md,
-                    bottom: AppSpacing.md,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: AppColors.primaryGradient,
-                        borderRadius: AppSpacing.borderRadiusSm,
-                      ),
-                      child: Text(
-                        offerText!,
-                        style: AppTextStyles.labelSmall(
-                          color: AppColors.white,
-                        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _picture(),
+              Padding(
+                padding: AppSpacing.paddingAllMd,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.titleLarge(
+                        color: context.textPrimaryColor,
                       ),
                     ),
-                  ),
-              ],
-            ),
-
-            // Info
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Name + veg badge
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          name,
-                          style: AppTextStyles.titleLarge(
-                            color: isDark
-                                ? AppColors.textPrimaryDark
-                                : AppColors.textPrimaryLight,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (isVeg) ...[
-                        const SizedBox(width: AppSpacing.sm),
-                        const VegIndicator(isVeg: true),
-                      ],
-                    ],
-                  ),
-
-                  const SizedBox(height: AppSpacing.xs),
-
-                  // Cuisines
-                  Text(
-                    cuisines,
-                    style: AppTextStyles.bodySmall(
-                      color: isDark
-                          ? AppColors.textSecondaryDark
-                          : AppColors.textSecondaryLight,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-
-                  const SizedBox(height: AppSpacing.sm),
-
-                  // Rating · delivery time · price for two
-                  Row(
-                    children: [
-                      RatingChip(rating: rating),
-
-                      _dot(isDark),
-
-                      // Delivery time
-                      Icon(
-                        Icons.access_time_rounded,
-                        size: 13,
-                        color: isDark
-                            ? AppColors.textSecondaryDark
-                            : AppColors.textSecondaryLight,
-                      ),
-                      const SizedBox(width: 3),
+                    if (cuisines.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
-                        deliveryTime,
-                        style: AppTextStyles.labelMedium(
-                          color: isDark
-                              ? AppColors.textSecondaryDark
-                              : AppColors.textSecondaryLight,
-                        ),
+                        cuisines,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodySmall(color: secondary),
                       ),
-
-                      if (priceForTwo != null) ...[
-                        _dot(isDark),
-                        Text(
-                          priceForTwo!,
-                          style: AppTextStyles.labelMedium(
-                            color: isDark
-                                ? AppColors.textSecondaryDark
-                                : AppColors.textSecondaryLight,
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.sm),
+                    // Wrap: goes to a second line when the text is too wide.
+                    Wrap(
+                      spacing: AppSpacing.md,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        RatingChip(rating: rating),
+                        for (final detail in [
+                          deliveryTime,
+                          ?deliveryFee,
+                          ?priceForTwo,
+                        ])
+                          Text(
+                            detail,
+                            style: AppTextStyles.labelMedium(color: secondary),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _dot(bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      child: Text(
-        '•',
-        style: TextStyle(
-          color: isDark
-              ? AppColors.textTertiaryDark
-              : AppColors.textTertiaryLight,
+  /// The picture with the labels on top of it.
+  Widget _picture() {
+    return Stack(
+      children: [
+        AppCachedImage(
+          imageUrl: imageUrl,
+          width: double.infinity,
+          height: AppSpacing.cardImageHeight,
         ),
-      ),
+        Positioned(
+          left: AppSpacing.sm,
+          top: AppSpacing.sm,
+          child: Row(
+            spacing: AppSpacing.sm,
+            children: [
+              if (!isOpen)
+                const AppTag(
+                  label: AppStrings.closed,
+                  color: AppColors.darkGrey,
+                ),
+              if (isVeg)
+                const AppTag(
+                  label: AppStrings.pureVeg,
+                  color: AppColors.vegGreen,
+                ),
+            ],
+          ),
+        ),
+        if (offerText != null)
+          Positioned(
+            left: AppSpacing.sm,
+            bottom: AppSpacing.sm,
+            child: AppTag(label: offerText!, color: AppColors.primary),
+          ),
+      ],
     );
   }
 }

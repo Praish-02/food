@@ -79,6 +79,7 @@ class AppStrings {
   static const String closed = 'Closed';
   static const String veg = 'Vegetarian';
   static const String nonVeg = 'Non-vegetarian';
+  static const String pureVeg = 'Pure veg';
   static const String restaurantsNextStep = 'Search is coming in the next step';
   static const String restaurantNextStep =
       'The restaurant page is coming in a later step';
