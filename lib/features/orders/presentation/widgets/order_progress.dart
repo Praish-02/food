@@ -7,9 +7,12 @@ import 'order_status_view.dart';
 /// All steps from "Placed" to "Delivered", with a check mark in front of the
 /// ones that are done. The current step also says what it means.
 class OrderProgress extends StatelessWidget {
-  const OrderProgress(this.status, {super.key});
+  const OrderProgress(this.status, {super.key, this.cancelReason = ''});
 
   final OrderStatus status;
+
+  /// Why the restaurant couldn't take the order, or empty.
+  final String cancelReason;
 
   static const _steps = [
     OrderStatus.placed,
@@ -24,11 +27,22 @@ class OrderProgress extends StatelessWidget {
     final current = _steps.indexOf(status);
     // Cancelled, or not known: there are no steps to show.
     if (current == -1) {
-      return _Step(
-        icon: Icons.info_outline_rounded,
-        status: status,
-        isDone: true,
-        isCurrent: true,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.md,
+        children: [
+          _Step(
+            icon: Icons.info_outline_rounded,
+            status: status,
+            isDone: true,
+            isCurrent: true,
+          ),
+          if (cancelReason.isNotEmpty)
+            Text(
+              '${AppStrings.rejectedInfo} $cancelReason',
+              style: AppTextStyles.bodyMedium(color: context.textPrimaryColor),
+            ),
+        ],
       );
     }
     return Column(

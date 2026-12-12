@@ -17,6 +17,7 @@ void main() {
       expect(order.id, 12);
       expect(order.status, OrderStatus.placed);
       expect(order.canCancel, isTrue);
+      expect(order.cancelReason, isEmpty);
       expect(order.restaurantId, 3);
       expect(order.restaurantName, 'Wok Express');
       expect(order.itemTotal, 360);

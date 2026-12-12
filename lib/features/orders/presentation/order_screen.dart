@@ -116,7 +116,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
       TitledCard(
         title: formatDateTime(order.createdAt),
         children: [
-          OrderProgress(order.status),
+          OrderProgress(order.status, cancelReason: order.cancelReason),
           if (order.canCancel) ...[
             const SizedBox(height: AppSpacing.xs),
             SecondaryButton(

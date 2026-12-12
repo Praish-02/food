@@ -511,6 +511,288 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: 'Too late. `code`: `cannot_cancel`.'
+  /api/v1/partner/menu/:
+    get:
+      operationId: api_v1_partner_menu_list
+      description: All dishes of my restaurant, grouped by section.
+      tags:
+      - Partner
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PartnerMenuItem'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`code`: `no_restaurant`.'
+  /api/v1/partner/menu/{id}/:
+    patch:
+      operationId: api_v1_partner_menu_partial_update
+      description: Mark a dish as sold out, or put it back.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerMenuItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerMenuItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerMenuItem'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerMenuItem'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`code`: `no_restaurant`.'
+  /api/v1/partner/orders/:
+    get:
+      operationId: api_v1_partner_orders_list
+      description: 'The orders for my restaurant: the new ones, the active ones or
+        the finished ones.'
+      parameters:
+      - in: query
+        name: group
+        schema:
+          enum:
+          - new
+          - active
+          - finished
+          type: string
+          minLength: 1
+        description: |-
+          `new`: to accept or reject. `active`: accepted, not delivered yet. `finished`: the rest.
+
+          * `new` - new
+          * `active` - active
+          * `finished` - finished
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results per page (default 10, max 50).
+        schema:
+          type: integer
+      tags:
+      - Partner
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPartnerOrderList'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`code`: `no_restaurant`.'
+  /api/v1/partner/orders/{id}/:
+    get:
+      operationId: api_v1_partner_orders_retrieve
+      description: One order.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Partner
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerOrder'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`code`: `no_restaurant`.'
+  /api/v1/partner/orders/{id}/reject/:
+    post:
+      operationId: api_v1_partner_orders_reject_create
+      description: Don't take a new order. Not possible anymore after accepting it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectOrder'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RejectOrder'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RejectOrder'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerOrder'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`code`: `no_restaurant`.'
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'The order changed meanwhile. `code`: `status_changed`.'
+  /api/v1/partner/orders/{id}/status/:
+    post:
+      operationId: api_v1_partner_orders_status_create
+      description: Move an order to its next status. Sending the same one again is
+        fine.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveOrder'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveOrder'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveOrder'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerOrder'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`code`: `no_restaurant`.'
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'The order changed meanwhile. `code`: `status_changed`.'
+  /api/v1/partner/restaurant/:
+    get:
+      operationId: api_v1_partner_restaurant_retrieve
+      description: My restaurant.
+      tags:
+      - Partner
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerRestaurant'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`code`: `no_restaurant`.'
+    patch:
+      operationId: api_v1_partner_restaurant_partial_update
+      description: Open or close my restaurant. While it is closed, nobody can order.
+      tags:
+      - Partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerRestaurant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerRestaurant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerRestaurant'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerRestaurant'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`code`: `no_restaurant`.'
   /api/v1/restaurants/:
     get:
       operationId: api_v1_restaurants_list
@@ -879,6 +1161,33 @@ components:
       - name
       - price
       - section
+    MoveOrder:
+      type: object
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MoveStatusEnum'
+          description: |-
+            The new status. It has to be the `next_status` of the order.
+
+            * `accepted` - Accepted
+            * `preparing` - Preparing
+            * `on_the_way` - On the way
+            * `delivered` - Delivered
+      required:
+      - status
+    MoveStatusEnum:
+      enum:
+      - accepted
+      - preparing
+      - on_the_way
+      - delivered
+      type: string
+      description: |-
+        * `accepted` - Accepted
+        * `preparing` - Preparing
+        * `on_the_way` - On the way
+        * `delivered` - Delivered
     NotFound:
       type: object
       properties:
@@ -886,6 +1195,9 @@ components:
           type: string
       required:
       - detail
+    NullEnum:
+      enum:
+      - null
     OTPSent:
       type: object
       properties:
@@ -915,6 +1227,11 @@ components:
         can_cancel:
           type: boolean
           readOnly: true
+        cancel_reason:
+          type: string
+          readOnly: true
+          description: Why the restaurant didn't take the order. Empty when the customer
+            cancelled.
         restaurant:
           type: integer
           readOnly: true
@@ -967,6 +1284,7 @@ components:
       - address
       - address_label
       - can_cancel
+      - cancel_reason
       - contact_name
       - contact_phone
       - created_at
@@ -1056,6 +1374,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Order'
+    PaginatedPartnerOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerOrder'
     PaginatedRestaurantListList:
       type: object
       required:
@@ -1079,6 +1420,155 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RestaurantList'
+    PartnerMenuItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        section:
+          type: string
+          readOnly: true
+          description: For example "Starters" or "Main course".
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        is_veg:
+          type: boolean
+          readOnly: true
+        is_available:
+          type: boolean
+          description: Untick for "sold out". The app still shows the dish.
+      required:
+      - id
+      - image
+      - is_available
+      - is_veg
+      - name
+      - price
+      - section
+    PartnerOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+        next_status:
+          readOnly: true
+          nullable: true
+          description: |-
+            Null when the order is finished.
+
+            * `placed` - Placed
+            * `accepted` - Accepted
+            * `preparing` - Preparing
+            * `on_the_way` - On the way
+            * `delivered` - Delivered
+            * `cancelled` - Cancelled
+          oneOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        cancel_reason:
+          type: string
+          readOnly: true
+          description: Empty when the customer cancelled.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        item_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          readOnly: true
+        address_label:
+          allOf:
+          - $ref: '#/components/schemas/LabelEnum'
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        contact_name:
+          type: string
+          readOnly: true
+        contact_phone:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address
+      - address_label
+      - cancel_reason
+      - contact_name
+      - contact_phone
+      - created_at
+      - delivery_fee
+      - id
+      - item_total
+      - items
+      - next_status
+      - payment_method
+      - status
+      - total
+    PartnerRestaurant:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        logo:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        is_open:
+          type: boolean
+          description: Manual switch for now. Opening hours come later.
+        is_active:
+          type: boolean
+          readOnly: true
+          description: Inactive restaurants are hidden from the app.
+      required:
+      - id
+      - is_active
+      - is_open
+      - logo
+      - name
     PatchedAddress:
       type: object
       description: 'For reading and writing. The owner isn''t in here: that is always
@@ -1124,6 +1614,56 @@ components:
           nullable: true
         is_default:
           type: boolean
+    PatchedPartnerMenuItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        section:
+          type: string
+          readOnly: true
+          description: For example "Starters" or "Main course".
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        is_veg:
+          type: boolean
+          readOnly: true
+        is_available:
+          type: boolean
+          description: Untick for "sold out". The app still shows the dish.
+    PatchedPartnerRestaurant:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        logo:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        is_open:
+          type: boolean
+          description: Manual switch for now. Opening hours come later.
+        is_active:
+          type: boolean
+          readOnly: true
+          description: Inactive restaurants are hidden from the app.
     PatchedTodoserializer:
       type: object
       properties:
@@ -1243,6 +1783,33 @@ components:
       - price
       - restaurant
       - section
+    ReasonEnum:
+      enum:
+      - too_busy
+      - sold_out
+      - closing
+      - cannot_deliver
+      type: string
+      description: |-
+        * `too_busy` - Too many orders right now
+        * `sold_out` - A dish is not available
+        * `closing` - The restaurant is closing
+        * `cannot_deliver` - Can't deliver to this address
+    RejectOrder:
+      type: object
+      properties:
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          description: |-
+            The customer sees this.
+
+            * `too_busy` - Too many orders right now
+            * `sold_out` - A dish is not available
+            * `closing` - The restaurant is closing
+            * `cannot_deliver` - Can't deliver to this address
+      required:
+      - reason
     RestaurantDetail:
       type: object
       description: Everything from the list, plus the address and the menu.

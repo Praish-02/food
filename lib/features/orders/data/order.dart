@@ -30,6 +30,7 @@ class Order {
     required this.id,
     required this.status,
     required this.canCancel,
+    required this.cancelReason,
     required this.restaurantId,
     required this.restaurantName,
     required this.items,
@@ -47,6 +48,7 @@ class Order {
         id: json['id'] as int,
         status: OrderStatus.fromApi(json['status'] as String),
         canCancel: json['can_cancel'] as bool,
+        cancelReason: json['cancel_reason'] as String? ?? '',
         restaurantId: json['restaurant'] as int?,
         restaurantName: json['restaurant_name'] as String,
         items: [
@@ -71,6 +73,10 @@ class Order {
 
   /// Django decides: true until the restaurant accepts the order.
   final bool canCancel;
+
+  /// Why the restaurant couldn't take the order. Empty when it wasn't rejected,
+  /// also when the user cancelled it.
+  final String cancelReason;
 
   /// Null when the restaurant was removed since then.
   final int? restaurantId;

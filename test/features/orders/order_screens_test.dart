@@ -344,6 +344,32 @@ void main() {
       }
     });
 
+    testWidgets('a rejected order shows the reason of the restaurant',
+        (tester) async {
+      await openOrder(tester);
+      expect(find.textContaining(AppStrings.rejectedInfo), findsNothing);
+
+      saved = [
+        orderJson(
+          status: 'cancelled',
+          cancelReason: 'A dish is not available',
+        ),
+      ];
+      await pullDown(tester);
+
+      expect(find.text(AppStrings.statusCancelledInfo), findsOneWidget);
+      expect(
+        find.text('${AppStrings.rejectedInfo} A dish is not available'),
+        findsOneWidget,
+      );
+
+      // Cancelled by the user: there is no reason to show.
+      saved = [orderJson(status: 'cancelled')];
+      await pullDown(tester);
+      expect(find.text(AppStrings.statusCancelledInfo), findsOneWidget);
+      expect(find.textContaining(AppStrings.rejectedInfo), findsNothing);
+    });
+
     testWidgets('looks for a new status until the order is finished',
         (tester) async {
       await openOrder(tester);

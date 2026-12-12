@@ -122,6 +122,7 @@ Json addressJson({
 Json orderJson({
   int id = 12,
   String status = 'placed',
+  String cancelReason = '',
   int? restaurantId = 3,
   String restaurantName = 'Wok Express',
 }) =>
@@ -129,6 +130,7 @@ Json orderJson({
       'id': id,
       'status': status,
       'can_cancel': status == 'placed',
+      'cancel_reason': cancelReason,
       'restaurant': restaurantId,
       'restaurant_name': restaurantName,
       'items': [

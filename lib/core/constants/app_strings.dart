@@ -197,6 +197,9 @@ class AppStrings {
   static const String statusDeliveredInfo = 'Enjoy your meal!';
   static const String statusCancelled = 'Cancelled';
   static const String statusCancelledInfo = 'You don\'t have to pay anything.';
+  // "The restaurant couldn't take your order. Reason: ..."
+  static const String rejectedInfo =
+      'The restaurant couldn\'t take your order. Reason:';
   static const String statusUnknown = 'In progress';
   static const String statusUnknownInfo =
       'Update the app to see how far your order is.';
