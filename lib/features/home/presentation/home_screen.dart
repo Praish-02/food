@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/core.dart';
 import '../../../shared/shared.dart';
+import '../../cart/application/cart_controller.dart';
+import '../../cart/presentation/add_to_cart.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/data/home_data.dart';
 import '../../catalog/data/restaurant_query.dart';
@@ -81,13 +83,13 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _HomeContent extends StatelessWidget {
+class _HomeContent extends ConsumerWidget {
   const _HomeContent({required this.data});
 
   final HomeData data;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (data.categories.isEmpty &&
         data.recommended.isEmpty &&
         data.popularDishes.isEmpty) {
@@ -98,6 +100,7 @@ class _HomeContent extends StatelessWidget {
       );
     }
 
+    final cart = ref.watch(cartProvider);
     void openRestaurant(int id) => context.push(AppRoutes.restaurant(id));
     void openList(RestaurantQuery query) =>
         context.go(AppRoutes.restaurantsWith(query));
@@ -133,8 +136,16 @@ class _HomeContent extends StatelessWidget {
                 PopularDishCard(
                   dish: dish,
                   onTap: () => openRestaurant(dish.restaurantId),
-                  // TODO(step4): put the dish in the cart.
-                  onAdd: () => context.showSnackBar(AppStrings.cartNextStep),
+                  quantity: cart.quantityOf(dish.item.id),
+                  onAdd: () => addToCart(
+                    context,
+                    ref,
+                    dish.item,
+                    restaurantId: dish.restaurantId,
+                    restaurantName: dish.restaurantName,
+                  ),
+                  onRemove: () =>
+                      ref.read(cartProvider.notifier).removeOne(dish.item),
                 ),
             ],
           ),

@@ -218,7 +218,7 @@ void main() {
       await tester.enterText(searchField, 'pizza');
       await tester.tap(tab(AppStrings.cart));
       await tester.runFrames();
-      expect(find.text(AppStrings.cartComingSoon), findsOneWidget);
+      expect(find.text(AppStrings.cartEmpty), findsOneWidget);
 
       // The list and the field still agree with each other.
       await openSearch(tester);

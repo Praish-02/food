@@ -4,21 +4,42 @@ import 'package:go_router/go_router.dart';
 
 import '../core/core.dart';
 import '../features/auth/application/auth_controller.dart';
-import '../features/cart/application/cart_providers.dart';
+import '../features/cart/application/cart_check.dart';
+import '../features/cart/application/cart_controller.dart';
+import '../features/cart/presentation/widgets/view_cart_bar.dart';
 import 'routes.dart';
 
 /// The frame around the four main screens: the current tab + the bottom bar.
 /// Each tab remembers its own state while the user is on another one.
-class MainShell extends ConsumerWidget {
+class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
+  @override
+  ConsumerState<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends ConsumerState<MainShell> {
   // Must be in the same order as the branches in router.dart.
   static const _homeTab = 0;
+  static const _searchTab = 1;
+  static const _cartTab = 2;
   static const _profileTab = 3;
 
-  void _openTab(BuildContext context, WidgetRef ref, int index) {
+  StatefulNavigationShell get shell => widget.shell;
+
+  @override
+  void didUpdateWidget(MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The cart tab was opened: look up the current prices again.
+    if (shell.currentIndex == _cartTab &&
+        oldWidget.shell.currentIndex != _cartTab) {
+      ref.invalidate(cartCheckProvider);
+    }
+  }
+
+  void _openTab(int index) {
     if (index == _profileTab && !ref.read(authControllerProvider).isLoggedIn) {
       // Guests log in first. push keeps the current tab underneath, so back
       // returns to it. After the login they land on the profile.
@@ -30,8 +51,9 @@ class MainShell extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cartCount = ref.watch(cartItemCountProvider);
+  Widget build(BuildContext context) {
+    final cartCount = ref.watch(cartProvider).itemCount;
+    final tab = shell.currentIndex;
 
     return PopScope(
       // Back on another tab goes to Home first. Back on Home leaves the app.
@@ -41,39 +63,45 @@ class MainShell extends ConsumerWidget {
       },
       child: Scaffold(
         body: shell,
-        bottomNavigationBar: _LineAboveTab(
-          index: shell.currentIndex,
-          tabCount: 4,
-          child: BottomNavigationBar(
-            currentIndex: shell.currentIndex,
-            onTap: (index) => _openTab(context, ref, index),
-            items: [
-              const BottomNavigationBarItem(
-                icon: Icon(Icons.home_outlined),
-                activeIcon: Icon(Icons.home_rounded),
-                label: AppStrings.home,
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (tab == _homeTab || tab == _searchTab) const ViewCartBar(),
+            _LineAboveTab(
+              index: shell.currentIndex,
+              tabCount: 4,
+              child: BottomNavigationBar(
+                currentIndex: shell.currentIndex,
+                onTap: _openTab,
+                items: [
+                  const BottomNavigationBarItem(
+                    icon: Icon(Icons.home_outlined),
+                    activeIcon: Icon(Icons.home_rounded),
+                    label: AppStrings.home,
+                  ),
+                  const BottomNavigationBarItem(
+                    icon: Icon(Icons.search_rounded),
+                    label: AppStrings.search,
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Badge(
+                      isLabelVisible: cartCount > 0,
+                      label: Text('$cartCount'),
+                      backgroundColor: AppColors.highlight,
+                      textColor: AppColors.onHighlight,
+                      child: const Icon(Icons.shopping_cart_outlined),
+                    ),
+                    label: AppStrings.cart,
+                  ),
+                  const BottomNavigationBarItem(
+                    icon: Icon(Icons.person_outline_rounded),
+                    activeIcon: Icon(Icons.person_rounded),
+                    label: AppStrings.profile,
+                  ),
+                ],
               ),
-              const BottomNavigationBarItem(
-                icon: Icon(Icons.search_rounded),
-                label: AppStrings.search,
-              ),
-              BottomNavigationBarItem(
-                icon: Badge(
-                  isLabelVisible: cartCount > 0,
-                  label: Text('$cartCount'),
-                  backgroundColor: AppColors.highlight,
-                  textColor: AppColors.onHighlight,
-                  child: const Icon(Icons.shopping_cart_outlined),
-                ),
-                label: AppStrings.cart,
-              ),
-              const BottomNavigationBarItem(
-                icon: Icon(Icons.person_outline_rounded),
-                activeIcon: Icon(Icons.person_rounded),
-                label: AppStrings.profile,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

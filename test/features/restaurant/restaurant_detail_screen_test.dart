@@ -133,7 +133,7 @@ void main() {
       expect(positions, [...positions]..sort());
     });
 
-    testWidgets('a dish shows everything, and ADD gives a message',
+    testWidgets('a dish shows everything, and can be added',
         (tester) async {
       await open(tester);
       const name = 'Chilli Chicken Bowl';
@@ -158,8 +158,7 @@ void main() {
 
       await tester.tap(onDish(name, find.text(AppStrings.addToCart)));
       await tester.runFrames();
-      expect(find.text(AppStrings.cartNextStep), findsOneWidget);
-      await tester.pump(const Duration(seconds: 5)); // the message goes away
+      expect(onDish(name, find.text('1')), findsOneWidget);
     });
 
     testWidgets('a sold-out dish cannot be added, the others can',
@@ -182,7 +181,7 @@ void main() {
 
       await tester.tap(onDish('Spring Roll', find.text(AppStrings.addToCart)));
       await tester.runFrames();
-      expect(find.text(AppStrings.cartNextStep), findsNothing);
+      expect(find.text(AppStrings.viewCart), findsNothing);
     });
 
     testWidgets('a closed restaurant explains why nothing can be added',

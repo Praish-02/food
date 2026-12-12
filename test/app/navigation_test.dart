@@ -127,7 +127,7 @@ void main() {
     await openTab(tester, AppStrings.search);
     expect(find.byType(RestaurantListScreen), findsOneWidget);
     await openTab(tester, AppStrings.cart);
-    expect(find.text(AppStrings.cartComingSoon), findsOneWidget);
+    expect(find.text(AppStrings.cartEmpty), findsOneWidget);
   });
 
   testWidgets('back on another tab goes to Home first', (tester) async {
@@ -135,7 +135,7 @@ void main() {
     await openTab(tester, AppStrings.cart);
     await tester.pressBack();
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text(AppStrings.cartComingSoon), findsNothing);
+    expect(find.text(AppStrings.cartEmpty), findsNothing);
   });
 
   group('light and dark', () {
@@ -235,7 +235,7 @@ void main() {
       await tester.pumpApp(server);
       await tester.tap(inHeader(find.byTooltip(AppStrings.cart)));
       await tester.runFrames();
-      expect(find.text(AppStrings.cartComingSoon), findsOneWidget);
+      expect(find.text(AppStrings.cartEmpty), findsOneWidget);
     });
 
     testWidgets('the profile button asks guests to log in', (tester) async {

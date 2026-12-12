@@ -44,6 +44,23 @@ class MenuItem {
 
   /// False = sold out. The dish is still shown, but can't be added.
   final bool isAvailable;
+
+  /// For a dish in the cart that is no longer on the menu.
+  MenuItem asSoldOut() =>
+      MenuItem.fromJson({...toJson(), 'is_available': false});
+
+  /// The same format as Django's. Used to save the cart on the phone.
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'description': description,
+        'section': section,
+        'price': price,
+        'image': image,
+        'is_veg': isVeg,
+        'is_bestseller': isBestseller,
+        'is_available': isAvailable,
+      };
 }
 
 /// A bestseller on the home screen: a dish plus the restaurant that makes it.

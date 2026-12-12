@@ -34,8 +34,8 @@ class QuantityButton extends StatelessWidget {
       return _AddButton(onPressed: onIncrement, compact: compact);
     }
 
-    final size = compact ? 28.0 : 32.0;
-    final iconSize = compact ? 16.0 : 18.0;
+    // Compact is as wide as ADD, so that a card doesn't change its shape.
+    final width = compact ? 28.0 : 36.0;
 
     return Container(
       decoration: BoxDecoration(
@@ -57,14 +57,14 @@ class QuantityButton extends StatelessWidget {
             icon: quantity <= minQuantity + 1
                 ? Icons.delete_outline_rounded
                 : Icons.remove_rounded,
+            tooltip: AppStrings.removeOne,
             onPressed: onDecrement,
-            size: size,
-            iconSize: iconSize,
+            width: width,
           ),
 
           // Count
           Container(
-            constraints: BoxConstraints(minWidth: compact ? 28 : 32),
+            constraints: BoxConstraints(minWidth: width),
             alignment: Alignment.center,
             child: Text(
               '$quantity',
@@ -75,9 +75,9 @@ class QuantityButton extends StatelessWidget {
           // Increment
           _QuantityIconButton(
             icon: Icons.add_rounded,
+            tooltip: AppStrings.addOne,
             onPressed: quantity < maxQuantity ? onIncrement : null,
-            size: size,
-            iconSize: iconSize,
+            width: width,
           ),
         ],
       ),
@@ -145,29 +145,30 @@ class _AddButton extends StatelessWidget {
 class _QuantityIconButton extends StatelessWidget {
   const _QuantityIconButton({
     required this.icon,
+    required this.tooltip,
     required this.onPressed,
-    required this.size,
-    required this.iconSize,
+    required this.width,
   });
 
   final IconData icon;
+  final String tooltip;
+
+  /// Null = not possible: the icon is paler.
   final VoidCallback? onPressed;
-  final double size;
-  final double iconSize;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: size,
-      height: size,
+      width: width,
+      height: AppSpacing.chipHeight,
       child: IconButton(
         onPressed: onPressed,
-        icon: Icon(icon, size: iconSize, color: context.onAccentColor),
+        tooltip: tooltip,
+        icon: Icon(icon, size: AppSpacing.iconSm),
+        color: context.onAccentColor,
+        disabledColor: context.onAccentColor.withAlpha(120),
         padding: EdgeInsets.zero,
-        constraints: BoxConstraints(
-          maxWidth: size,
-          maxHeight: size,
-        ),
       ),
     );
   }

@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/core.dart';
 import '../../../shared/shared.dart';
+import '../../cart/application/cart_controller.dart';
+import '../../cart/presentation/add_to_cart.dart';
+import '../../cart/presentation/widgets/view_cart_bar.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/data/menu_item.dart';
 import '../../catalog/data/restaurant.dart';
@@ -55,20 +58,25 @@ class RestaurantDetailScreen extends ConsumerWidget {
   }
 }
 
-class _RestaurantPage extends StatefulWidget {
+class _RestaurantPage extends ConsumerStatefulWidget {
   const _RestaurantPage({required this.detail});
 
   final RestaurantDetail detail;
 
   @override
-  State<_RestaurantPage> createState() => _RestaurantPageState();
+  ConsumerState<_RestaurantPage> createState() => _RestaurantPageState();
 }
 
-class _RestaurantPageState extends State<_RestaurantPage> {
+class _RestaurantPageState extends ConsumerState<_RestaurantPage> {
   bool _vegOnly = false;
 
-  // TODO(step4): put the dish in the cart.
-  void _add(MenuItem item) => context.showSnackBar(AppStrings.cartNextStep);
+  void _add(MenuItem item) => addToCart(
+        context,
+        ref,
+        item,
+        restaurantId: widget.detail.summary.id,
+        restaurantName: widget.detail.summary.name,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +90,9 @@ class _RestaurantPageState extends State<_RestaurantPage> {
     );
 
     return Scaffold(
-      bottomNavigationBar: restaurant.isOpen ? null : const ClosedBanner(),
+      bottomNavigationBar: restaurant.isOpen
+          ? const SafeArea(top: false, child: ViewCartBar())
+          : const ClosedBanner(),
       // Slivers are the parts of one scrolling page. Dishes are only built
       // when they are (almost) visible, so a long menu stays fast.
       body: CustomScrollView(
@@ -144,7 +154,9 @@ class _RestaurantPageState extends State<_RestaurantPage> {
       imageUrl: item.image,
       isBestseller: item.isBestseller,
       isAvailable: item.isAvailable,
+      quantity: ref.watch(cartProvider).quantityOf(item.id),
       onAdd: isOpen ? () => _add(item) : null,
+      onRemove: () => ref.read(cartProvider.notifier).removeOne(item),
     );
   }
 }

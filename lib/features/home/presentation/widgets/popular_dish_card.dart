@@ -11,11 +11,17 @@ class PopularDishCard extends StatelessWidget {
     required this.dish,
     required this.onTap,
     required this.onAdd,
+    required this.onRemove,
+    this.quantity = 0,
   });
 
   final PopularDish dish;
   final VoidCallback onTap;
   final VoidCallback onAdd;
+  final VoidCallback onRemove;
+
+  /// How many are in the cart.
+  final int quantity;
 
   @override
   Widget build(BuildContext context) {
@@ -76,39 +82,35 @@ class PopularDishCard extends StatelessWidget {
                         ),
                       ),
                     const Spacer(),
-                    _PriceAndAdd(price: item.price, onAdd: onAdd),
+                    SizedBox(
+                      width: double.infinity,
+                      // Wrap: the button goes below the price when the user
+                      // picked a large font.
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            formatPrice(item.price),
+                            style: AppTextStyles.price(
+                              color: context.priceColor,
+                            ),
+                          ),
+                          QuantityButton(
+                            quantity: quantity,
+                            compact: true,
+                            onIncrement: onAdd,
+                            onDecrement: onRemove,
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _PriceAndAdd extends StatelessWidget {
-  const _PriceAndAdd({required this.price, required this.onAdd});
-
-  final double price;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      // Wrap: ADD goes below the price when the user picked a large font.
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            formatPrice(price),
-            style: AppTextStyles.price(color: context.priceColor),
-          ),
-          QuantityButton(quantity: 0, compact: true, onIncrement: onAdd),
-        ],
       ),
     );
   }

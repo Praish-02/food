@@ -6,7 +6,7 @@ import '../../../../app/routes.dart';
 import '../../../../core/core.dart';
 import '../../../../shared/shared.dart';
 import '../../../auth/application/auth_controller.dart';
-import '../../../cart/application/cart_providers.dart';
+import '../../../cart/application/cart_controller.dart';
 import '../../../catalog/data/restaurant_query.dart';
 import '../../../restaurant/presentation/widgets/sort_sheet.dart';
 
@@ -82,7 +82,7 @@ class _GreetingRow extends ConsumerWidget {
               icon: Icons.shopping_cart_outlined,
               color: AppColors.onHeader,
               tooltip: AppStrings.cart,
-              badgeCount: ref.watch(cartItemCountProvider),
+              badgeCount: ref.watch(cartProvider).itemCount,
               onPressed: () => context.go(AppRoutes.cart),
             ),
             IconButton(

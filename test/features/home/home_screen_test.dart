@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food/core/core.dart';
-import 'package:food/features/home/presentation/home_screen.dart';
 import 'package:food/features/home/presentation/widgets/category_chip.dart';
 import 'package:food/features/home/presentation/widgets/home_banner.dart';
 import 'package:food/features/home/presentation/widgets/home_skeleton.dart';
@@ -120,14 +119,6 @@ void main() {
     expect(server.requests, hasLength(2));
     expect(noodles, findsOneWidget);
     expect(find.text('Server problem'), findsOneWidget); // in the snackbar
-  });
-
-  testWidgets('ADD on a dish shows a message and stays on Home',
-      (tester) async {
-    await tester.pumpApp(FakeServer((_) => FakeServer.json(fullHome)));
-    await tester.scrollAndTap(find.text(AppStrings.addToCart));
-    expect(find.text(AppStrings.cartNextStep), findsOneWidget);
-    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('ADD is at the same height on every dish card',

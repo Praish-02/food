@@ -113,32 +113,53 @@ class AppStrings {
       'This restaurant hasn\'t added its menu yet.';
   static const String bestseller = 'Bestseller';
   static const String soldOut = 'Sold out';
-  static const String cartNextStep = 'Cart is coming in the next step';
   static const String addToCart = 'ADD';
-  static const String viewCart = 'View Cart';
+  static const String addOne = 'Add one';
+  static const String removeOne = 'Remove one';
+  static const String viewCart = 'View cart';
+  static const String item = 'item';
   static const String items = 'items';
 
   // ─── Cart ───────────────────────────────────────────────────────
   static const String cart = 'Cart';
-  static const String cartComingSoon = 'Your cart is coming soon';
-  static const String cartComingSoonSubtitle =
-      'You can browse restaurants and menus already.';
   static const String cartEmpty = 'Your cart is empty';
-  static const String cartEmptySubtitle = 'Add items from a restaurant to get started';
-  static const String itemTotal = 'Item Total';
-  static const String deliveryFee = 'Delivery Fee';
+  static const String cartEmptySubtitle =
+      'Add dishes from a restaurant to get started.';
+  static const String browseRestaurants = 'Browse restaurants';
+  static const String addMoreDishes = 'Add more dishes';
+  static const String remove = 'Remove';
+  static const String clearCart = 'Clear cart';
+  static const String clearCartTitle = 'Clear the cart?';
+  static const String clearCartMessage = 'This takes out all dishes.';
+  static const String pricesChanged =
+      'Some prices changed since you added these dishes. '
+      'You see the current prices.';
+  static const String cartClosed =
+      'This restaurant is closed right now. Your cart stays saved.';
+  static const String cartSoldOut =
+      'Remove the sold-out dishes to continue.';
+  static const String cartRestaurantGone =
+      'This restaurant is no longer available. Clear the cart to start again.';
+  // "Add ₹40 more to reach the minimum order"
+  static const String add = 'Add';
+  static const String toReachMinimum = 'more to reach the minimum order';
+  static const String itemTotal = 'Item total';
+  static const String deliveryFee = 'Delivery fee';
+  static const String free = 'Free';
   static const String taxes = 'Taxes & Charges';
-  static const String grandTotal = 'Grand Total';
+  static const String grandTotal = 'Total';
   static const String proceedToCheckout = 'Proceed to Checkout';
-  static const String replaceCartTitle = 'Replace cart items?';
+  static const String replaceCartTitle = 'Start a new cart?';
   static const String replaceCartMessage =
-      'Your cart contains items from another restaurant. '
-      'Would you like to clear it and add items from this restaurant?';
-  static const String replaceCart = 'Yes, Replace';
-  static const String keepCart = 'No, Keep';
+      'Your cart has dishes from another restaurant. '
+      'An order can only be from one restaurant at a time.';
+  static const String replaceCart = 'New cart';
+  static const String keepCart = 'Keep cart';
 
   // ─── Checkout ───────────────────────────────────────────────────
   static const String checkout = 'Checkout';
+  static const String checkoutNextStep =
+      'Checkout is coming in the next step';
   static const String deliveryAddress = 'Delivery Address';
   static const String addAddress = 'Add Address';
   static const String changeAddress = 'Change';

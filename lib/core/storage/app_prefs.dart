@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
-/// Small, non-secret settings kept on the phone (Hive), such as whether the
-/// onboarding was already shown. Tokens do NOT go here: see TokenStorage.
+/// Small, non-secret things kept on the phone (Hive), such as whether the
+/// onboarding was already shown, and the cart. Tokens do NOT go here: see TokenStorage.
 class AppPrefs {
   AppPrefs._(this._box);
 
@@ -11,6 +11,7 @@ class AppPrefs {
 
   static const _onboardingSeenKey = 'onboarding_seen';
   static const _themeModeKey = 'theme_mode';
+  static const _cartKey = 'cart';
 
   /// Opens the storage. Called once in main() before the app starts.
   static Future<AppPrefs> open() async {
@@ -29,6 +30,11 @@ class AppPrefs {
 
   Future<void> setThemeMode(ThemeMode mode) =>
       _box.put(_themeModeKey, mode.name);
+
+  /// The cart as JSON text (see CartController). Null = never saved.
+  String? get cartJson => _box.get(_cartKey) as String?;
+
+  Future<void> setCartJson(String json) => _box.put(_cartKey, json);
 }
 
 /// Set in main() to the opened [AppPrefs].

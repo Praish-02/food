@@ -9,7 +9,11 @@ import 'fake_server.dart';
 
 /// Phone settings that live in memory instead of in Hive.
 class FakePrefs implements AppPrefs {
-  FakePrefs({this.onboardingSeen = true, this.themeMode = ThemeMode.system});
+  FakePrefs({
+    this.onboardingSeen = true,
+    this.themeMode = ThemeMode.system,
+    this.cartJson,
+  });
 
   @override
   bool onboardingSeen;
@@ -22,6 +26,12 @@ class FakePrefs implements AppPrefs {
 
   @override
   Future<void> setThemeMode(ThemeMode mode) async => themeMode = mode;
+
+  @override
+  String? cartJson;
+
+  @override
+  Future<void> setCartJson(String json) async => cartJson = json;
 }
 
 extension PumpApp on WidgetTester {
