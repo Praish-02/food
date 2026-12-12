@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,6 +50,23 @@ class CartController extends Notifier<Cart> {
   void removeAll(MenuItem dish) => _save(state.withQuantity(dish, 0));
 
   void clear() => _save(const Cart());
+
+  /// The id to send along with the order. See [Cart.requestId].
+  String requestId() {
+    final known = state.requestId;
+    if (known != null) return known;
+
+    // 32 random characters from 0 to f.
+    final random = Random.secure();
+    final id = [
+      for (var i = 0; i < 32; i++) random.nextInt(16).toRadixString(16),
+    ].join();
+    _save(state.withRequestId(id));
+    return id;
+  }
+
+  /// The next try is a new order.
+  void forgetRequestId() => _save(state.withRequestId(null));
 
   /// Puts the current names and prices in the cart.
   void updateFrom(RestaurantDetail restaurant) {
