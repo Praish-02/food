@@ -16,15 +16,6 @@ import '../helpers/fake_server.dart';
 import '../helpers/fixtures.dart';
 import '../helpers/pump_app.dart';
 
-const userJson = {
-  'id': 'u1',
-  'phone': '+919876543210',
-  'name': 'Asha Verma',
-  'email': null,
-  'role': 'customer',
-  'profile_completed': true,
-};
-
 void main() {
   late FakeServer server;
 

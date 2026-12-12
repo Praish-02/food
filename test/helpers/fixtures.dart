@@ -87,6 +87,37 @@ Json homeJson() => {
       'popular_dishes': [popularDishJson()],
     };
 
+const Json userJson = {
+  'id': 'u1',
+  'phone': '+919876543210',
+  'name': 'Asha Verma',
+  'email': null,
+  'role': 'customer',
+  'profile_completed': true,
+};
+
+Json addressJson({
+  int id = 1,
+  String label = 'home',
+  String house = 'Flat 12, Shanti Niwas',
+  String landmark = 'Near SBI Bank',
+  bool isDefault = true,
+}) =>
+    {
+      'id': id,
+      'label': label,
+      'house': house,
+      'area': 'Main Market Road',
+      'landmark': landmark,
+      'city': 'Robertsganj',
+      'pincode': '231216',
+      'contact_name': 'Asha Verma',
+      'contact_phone': '+919876543210',
+      'latitude': null,
+      'longitude': null,
+      'is_default': isDefault,
+    };
+
 /// One page of restaurants with the given ids.
 Json pageJson(List<int> ids, {int? count, bool hasMore = false}) => {
       'count': count ?? ids.length,
