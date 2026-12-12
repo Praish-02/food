@@ -19,6 +19,12 @@ void main() {
         ApiEndpoints.home => FakeServer.json(homeJson()),
         ApiEndpoints.userMe => FakeServer.json(userJson),
         ApiEndpoints.addresses => FakeServer.json(<Json>[]),
+        ApiEndpoints.orders => FakeServer.json({
+            'count': 1,
+            'next': null,
+            'previous': null,
+            'results': [orderJson(status: status)],
+          }),
         '/orders/12/' => FakeServer.json(orderJson(status: status)),
         ApiEndpoints.devices ||
         ApiEndpoints.removeDevice =>
@@ -83,6 +89,10 @@ void main() {
 
     expect(find.text('Order #12'), findsOneWidget);
     expect(find.text(AppStrings.statusAcceptedInfo), findsOneWidget);
+
+    // Once more, while the order is open: not two on top of each other.
+    push.tap(12);
+    await tester.runFrames();
     await tester.pressBack();
     expect(find.text(AppStrings.popularDishes), findsOneWidget);
   });
@@ -110,5 +120,19 @@ void main() {
 
     expect(find.text('Title 12. Body 12'), findsOneWidget);
     expect(find.text(AppStrings.statusOnTheWayInfo), findsOneWidget);
+  });
+
+  testWidgets('My Orders shows the new status right away', (tester) async {
+    final push = FakePushMessages();
+    await tester.pumpApp(server, loggedIn: true, push: push);
+    await tester.tap(find.text(AppStrings.profile));
+    await tester.runFrames();
+    await tester.scrollAndTap(find.text(AppStrings.myOrders));
+    expect(find.text(AppStrings.statusPlaced), findsOneWidget);
+
+    status = 'accepted';
+    push.receive(12);
+    await tester.runFrames();
+    expect(find.text(AppStrings.statusAccepted), findsOneWidget);
   });
 }
