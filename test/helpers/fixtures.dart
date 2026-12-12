@@ -1,0 +1,97 @@
+/// Example answers, copied from the real Django server's format
+/// (see docs/api/schema.yml). Pass only what a test cares about.
+library;
+
+typedef Json = Map<String, dynamic>;
+
+Json categoryJson({int id = 1, String name = 'Noodles', String? image}) => {
+      'id': id,
+      'name': name,
+      'slug': name.toLowerCase().replaceAll(' ', '-'),
+      'image': image,
+    };
+
+Json restaurantJson({
+  int id = 3,
+  String name = 'Wok Express',
+  String? coverImage = 'http://test/media/restaurants/wok.jpg',
+  List<Json> categories = const [
+    {'id': 1, 'name': 'Noodles', 'slug': 'noodles'},
+  ],
+  bool isOpen = true,
+}) =>
+    {
+      'id': id,
+      'name': name,
+      'slug': name.toLowerCase().replaceAll(' ', '-'),
+      'cover_image': coverImage,
+      'logo': null,
+      'categories': categories,
+      'rating': '4.5',
+      'rating_count': 120,
+      'delivery_time_min': 20,
+      'delivery_time_max': 30,
+      'delivery_fee': '20.00',
+      'min_order_amount': '100.00',
+      'is_open': isOpen,
+      'is_pure_veg': false,
+      'is_featured': true,
+      'area': 'Obra',
+      'city': 'Sonbhadra',
+    };
+
+Json menuItemJson({
+  int id = 11,
+  String name = 'Chilli Chicken Bowl',
+  String section = 'Main course',
+  String price = '180.00',
+  String? image,
+  bool isVeg = false,
+  bool isAvailable = true,
+}) =>
+    {
+      'id': id,
+      'name': name,
+      'description': 'Chilli chicken over fried rice.',
+      'section': section,
+      'price': price,
+      'image': image,
+      'is_veg': isVeg,
+      'is_bestseller': true,
+      'is_available': isAvailable,
+    };
+
+Json restaurantDetailJson({
+  int id = 3,
+  bool isOpen = true,
+  List<Json>? menu,
+}) =>
+    {
+      ...restaurantJson(id: id, isOpen: isOpen),
+      'description': 'Indo-Chinese bowls.',
+      'address': 'Shop 4, Main Market Road',
+      'latitude': '24.417000',
+      'longitude': '82.980000',
+      'menu': menu ?? [menuItemJson()],
+    };
+
+Json popularDishJson({int restaurantId = 3}) => {
+      ...menuItemJson(),
+      'restaurant': {'id': restaurantId, 'name': 'Wok Express'},
+    };
+
+Json homeJson() => {
+      'categories': [categoryJson()],
+      'recommended': [restaurantJson()],
+      'popular_dishes': [popularDishJson()],
+    };
+
+/// One page of restaurants with the given ids.
+Json pageJson(List<int> ids, {int? count, bool hasMore = false}) => {
+      'count': count ?? ids.length,
+      'next': hasMore ? 'http://test/api/v1/restaurants/?page=2' : null,
+      'previous': null,
+      'results': [
+        for (final id in ids) restaurantJson(id: id, name: 'Restaurant $id'),
+      ],
+    };

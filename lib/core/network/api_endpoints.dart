@@ -16,12 +16,13 @@ class ApiEndpoints {
   // ─── Addresses ──────────────────────────────────────────────────
   static const String addresses = '/addresses/';
 
-  // ─── Restaurants ────────────────────────────────────────────────
+  // ─── Catalog (public: guests may call these) ────────────────────
+  static const String home = '/home/';
+  static const String categories = '/categories/';
   static const String restaurants = '/restaurants/';
 
-  /// Returns the menu URL for a specific restaurant.
-  static String restaurantMenu(String restaurantId) =>
-      '/restaurants/$restaurantId/menu/';
+  /// One restaurant. The menu is part of the answer.
+  static String restaurant(int id) => '/restaurants/$id/';
 
   // ─── Cart ───────────────────────────────────────────────────────
   static const String cartSync = '/cart/sync/';

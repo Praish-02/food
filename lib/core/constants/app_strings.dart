@@ -121,6 +121,8 @@ class AppStrings {
       'Please check your connection and try again';
   static const String timeout = 'Request timed out';
   static const String timeoutSubtitle = 'Please try again later';
+  static const String unexpectedResponse =
+      'The server sent an unexpected answer. Please try again.';
   static const String noResults = 'No results found';
   static const String noResultsSubtitle = 'Try a different search';
 }
