@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/core.dart';
 import '../../../../shared/shared.dart';
+import '../../../addresses/presentation/widgets/deliver_to_button.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../../cart/application/cart_controller.dart';
 import '../../../catalog/data/restaurant_query.dart';
@@ -34,7 +35,8 @@ class HomeHeader extends StatelessWidget {
   }
 }
 
-/// "Hello, Asha" and the buttons for light/dark, the cart and the profile.
+/// The delivery address, or "Hello, Guest", and the buttons for light/dark, the
+/// cart and the profile.
 class _GreetingRow extends ConsumerWidget {
   const _GreetingRow();
 
@@ -42,7 +44,7 @@ class _GreetingRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
     // Logged in, but started offline: the name isn't known yet.
-    final name = auth.isLoggedIn ? auth.user?.name ?? '' : AppStrings.guest;
+    final name = auth.user?.name ?? '';
 
     return Row(
       spacing: AppSpacing.sm,
@@ -52,29 +54,13 @@ class _GreetingRow extends ConsumerWidget {
           color: AppColors.highlight,
           size: AppSpacing.iconXl,
         ),
-        // TODO(addresses): show "Deliver to" here once users can save an
-        // address.
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name.isEmpty ? AppStrings.hello : '${AppStrings.hello}, $name',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.titleLarge(color: AppColors.onHeader),
-              ),
-              Text(
-                AppStrings.homeHeading,
-                maxLines: 2, // needed on narrow phones
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodySmall(color: AppColors.onHeaderMuted),
-              ),
-            ],
-          ),
+          child: auth.isLoggedIn
+              ? const DeliverToButton()
+              : const _GuestGreeting(),
         ),
         // In a Row of their own, without space in between: that leaves more
-        // room for the name.
+        // room for the address.
         Row(
           children: [
             const _LightDarkButton(),
@@ -92,9 +78,34 @@ class _GreetingRow extends ConsumerWidget {
               onPressed: () => auth.isLoggedIn
                   ? context.go(AppRoutes.profile)
                   : context.push(AppRoutes.loginThen(AppRoutes.profile)),
-              icon: _Avatar(name: auth.isLoggedIn ? name : ''),
+              icon: _Avatar(name: name),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+class _GuestGreeting extends StatelessWidget {
+  const _GuestGreeting();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${AppStrings.hello}, ${AppStrings.guest}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.titleLarge(color: AppColors.onHeader),
+        ),
+        Text(
+          AppStrings.homeHeading,
+          maxLines: 2, // needed on narrow phones
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.bodySmall(color: AppColors.onHeaderMuted),
         ),
       ],
     );

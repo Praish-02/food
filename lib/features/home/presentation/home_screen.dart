@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/core.dart';
 import '../../../shared/shared.dart';
+import '../../addresses/application/address_controller.dart';
 import '../../cart/application/cart_controller.dart';
 import '../../cart/presentation/add_to_cart.dart';
 import '../../catalog/application/catalog_providers.dart';
@@ -24,6 +25,8 @@ class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
+    // The address in the header: only when it couldn't be loaded before.
+    if (ref.read(addressesProvider).hasError) ref.invalidate(addressesProvider);
     try {
       ref.invalidate(homeProvider);
       await ref.read(homeProvider.future);

@@ -11,6 +11,7 @@ import '../data/address.dart';
 import 'widgets/address_label_view.dart';
 
 /// Adds an address, or changes a saved one when there is an [addressId].
+/// Closes with the id of the saved address.
 class AddressFormScreen extends ConsumerStatefulWidget {
   const AddressFormScreen({super.key, this.addressId});
 
@@ -94,7 +95,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
 
     setState(() => _saving = true);
     try {
-      await ref.read(addressesProvider.notifier).save(
+      final saved = await ref.read(addressesProvider.notifier).save(
             Address(
               id: _original?.id,
               label: _label,
@@ -109,8 +110,12 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
             ),
           );
       if (mounted) {
+        // A new default is also where the food goes from now on.
+        if (_useAsDefault) {
+          ref.read(chosenAddressIdProvider.notifier).state = saved.id;
+        }
         context.showSuccessSnackBar(AppStrings.addressSaved);
-        _close();
+        _close(saved.id);
       }
     } on ApiException catch (e) {
       if (mounted) {
@@ -123,9 +128,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     }
   }
 
-  /// Back to the list, unless the user already went back.
-  void _close() {
-    if (ModalRoute.of(context)?.isCurrent ?? false) context.pop();
+  /// Back to where the user came from, unless they already went back.
+  void _close([int? savedId]) {
+    if (ModalRoute.of(context)?.isCurrent ?? false) context.pop(savedId);
   }
 
   @override

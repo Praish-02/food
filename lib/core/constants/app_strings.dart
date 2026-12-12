@@ -184,6 +184,11 @@ class AppStrings {
   static const String addressHome = 'Home';
   static const String addressWork = 'Work';
   static const String addressOther = 'Other';
+  static const String deliverTo = 'Deliver to';
+  static const String chooseAddress = 'Choose address';
+  static const String logIn = 'Log in';
+  static const String loginForAddress =
+      'Log in to choose where your food goes. Your cart stays saved.';
   static const String defaultAddress = 'Default';
   static const String makeDefault = 'Make default';
   static const String edit = 'Edit';

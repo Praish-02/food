@@ -20,10 +20,15 @@ class AddressController extends AsyncNotifier<List<Address>> {
   }
 
   /// Adds the address, or changes it when it already has an id.
-  Future<void> save(Address address) => _change((repo) => repo.save(address));
+  /// Gives back the saved address.
+  Future<Address> save(Address address) =>
+      _change((repo) => repo.save(address));
 
-  Future<void> makeDefault(Address address) =>
-      _change((repo) => repo.makeDefault(address.id!));
+  /// Also delivers to it from now on, even if another one was picked before.
+  Future<void> makeDefault(Address address) async {
+    await _change((repo) => repo.makeDefault(address.id!));
+    ref.read(chosenAddressIdProvider.notifier).state = address.id;
+  }
 
   Future<void> delete(Address address) =>
       _change((repo) => repo.delete(address.id!));
@@ -31,9 +36,10 @@ class AddressController extends AsyncNotifier<List<Address>> {
   /// Sends a change to Django and then loads the list again, because one
   /// change can touch two addresses (the new and the old default).
   /// Throws [ApiException] when the change didn't work.
-  Future<void> _change(Future<void> Function(AddressRepository) send) async {
+  Future<T> _change<T>(Future<T> Function(AddressRepository) send) async {
+    final T result;
     try {
-      await send(ref.read(addressRepositoryProvider));
+      result = await send(ref.read(addressRepositoryProvider));
     } on ApiException catch (e) {
       if (e.statusCode != 404) rethrow;
       // Already deleted, for example on another phone.
@@ -44,6 +50,7 @@ class AddressController extends AsyncNotifier<List<Address>> {
       );
     }
     ref.invalidateSelf();
+    return result;
   }
 }
 
@@ -52,3 +59,7 @@ final addressesProvider =
     AsyncNotifierProvider<AddressController, List<Address>>(
   AddressController.new,
 );
+
+/// The id of the address the user picked on Home or in the cart. Only
+/// remembered while the app runs: after a restart it is the default one again.
+final chosenAddressIdProvider = StateProvider<int?>((ref) => null);

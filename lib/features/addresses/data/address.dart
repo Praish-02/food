@@ -54,6 +54,14 @@ class Address {
   /// exactly one.
   final bool isDefault;
 
+  /// "Flat 12, Main Market Road, Near SBI Bank, Robertsganj 231216"
+  String get oneLine => [
+        house,
+        area,
+        if (landmark.isNotEmpty) landmark,
+        '$city $pincode',
+      ].join(', ');
+
   /// What Django needs to save the address.
   Map<String, dynamic> toJson() => {
         'label': label.name,

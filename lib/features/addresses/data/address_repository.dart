@@ -24,19 +24,20 @@ class AddressRepository {
       });
 
   /// Adds the address, or changes it when it already has an id.
-  Future<void> save(Address address) => guardRequest(() async {
+  /// Gives back what Django saved, with the id.
+  Future<Address> save(Address address) => guardRequest(() async {
         final id = address.id;
-        if (id == null) {
-          await _dio.post<dynamic>(
-            ApiEndpoints.addresses,
-            data: address.toJson(),
-          );
-        } else {
-          await _dio.patch<dynamic>(
-            ApiEndpoints.address(id),
-            data: address.toJson(),
-          );
-        }
+        final data = address.toJson();
+        final res = id == null
+            ? await _dio.post<Map<String, dynamic>>(
+                ApiEndpoints.addresses,
+                data: data,
+              )
+            : await _dio.patch<Map<String, dynamic>>(
+                ApiEndpoints.address(id),
+                data: data,
+              );
+        return Address.fromJson(res.data!);
       });
 
   /// Django switches the old default off.
