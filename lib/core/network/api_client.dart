@@ -13,18 +13,7 @@ final dioProvider = Provider<Dio>((ref) {
   dio.interceptors.add(
     AuthInterceptor(ref.watch(tokenStorageProvider), Dio(_baseOptions())),
   );
-  if (kDebugMode) {
-    // Prints every request's address and status in the flutter run console.
-    // Headers and bodies are left out: they can contain login tokens, and
-    // Django's answers are long. Use Swagger (/api/docs/) to look at those.
-    dio.interceptors.add(
-      LogInterceptor(
-        requestHeader: false,
-        responseHeader: false,
-        logPrint: (line) => debugPrint(line.toString()),
-      ),
-    );
-  }
+  if (kDebugMode) dio.interceptors.add(_RequestLogger());
   ref.onDispose(dio.close);
   return dio;
 });
@@ -36,3 +25,26 @@ BaseOptions _baseOptions() => BaseOptions(
       contentType: Headers.jsonContentType,
       responseType: ResponseType.json,
     );
+
+/// Debug builds only: prints one line per request in the flutter run console,
+/// e.g. "GET http://.../api/v1/home/ -> 200".
+///
+/// Nothing else is printed, because headers and bodies can contain login
+/// tokens. Use Swagger (/api/docs/) to look at Django's full answers.
+class _RequestLogger extends Interceptor {
+  @override
+  void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
+    _log(response.requestOptions, '${response.statusCode}');
+    handler.next(response);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    // No status: Django was never reached, or the request was cancelled.
+    _log(err.requestOptions, '${err.response?.statusCode ?? err.type.name}');
+    handler.next(err);
+  }
+
+  void _log(RequestOptions request, String result) =>
+      debugPrint('${request.method} ${request.uri} -> $result');
+}
