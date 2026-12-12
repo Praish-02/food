@@ -11,6 +11,10 @@ String formatDeliveryFee(double rupees) => rupees > 0
     ? '${formatPrice(rupees)} ${AppStrings.delivery}'
     : AppStrings.freeDelivery;
 
+/// "210 ratings" or "1 rating".
+String formatRatingCount(int count) =>
+    '$count ${count == 1 ? AppStrings.rating : AppStrings.ratings}';
+
 /// "20-30 min", or "30 min" when both are the same.
 String formatDeliveryTime(int min, int max) =>
     '${min == max ? '$max' : '$min-$max'} ${AppStrings.deliveryTime}';

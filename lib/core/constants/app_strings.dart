@@ -93,8 +93,6 @@ class AppStrings {
   static const String sortDeliveryTime = 'Delivery time';
   static const String sortDeliveryFee = 'Delivery fee';
   static const String sortName = 'Name';
-  static const String restaurantNextStep =
-      'The restaurant page is coming in a later step';
   static const String back = 'Back';
   static const String restaurantNotFound = 'Restaurant not found';
   static const String rating = 'rating';

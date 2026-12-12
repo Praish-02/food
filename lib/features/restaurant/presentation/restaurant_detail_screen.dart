@@ -1,23 +1,150 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/core.dart';
 import '../../../shared/shared.dart';
+import '../../catalog/application/catalog_providers.dart';
+import '../../catalog/data/menu_item.dart';
+import '../../catalog/data/restaurant.dart';
+import 'widgets/closed_banner.dart';
+import 'widgets/restaurant_app_bar.dart';
+import 'widgets/restaurant_back_button.dart';
+import 'widgets/restaurant_detail_skeleton.dart';
+import 'widgets/restaurant_info.dart';
 
-/// PLACEHOLDER. Replaced by the real restaurant page in stage D.
-class RestaurantDetailScreen extends StatelessWidget {
+/// One restaurant with its menu. Loads it, and shows the loading and error
+/// states; [_RestaurantPage] shows the restaurant itself.
+class RestaurantDetailScreen extends ConsumerWidget {
   const RestaurantDetailScreen({super.key, required this.restaurantId});
 
   final int restaurantId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = restaurantDetailProvider(restaurantId);
+    final detail = ref.watch(provider);
+    final data = detail.valueOrNull;
+
+    if (data != null) return _RestaurantPage(detail: data);
+
+    if (detail.isLoading) {
+      return Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          leading: const RestaurantBackButton(),
+        ),
+        body: const RestaurantDetailSkeleton(),
+      );
+    }
+
+    final error = detail.error;
+    final isNotFound = error is ApiException && error.statusCode == 404;
     return Scaffold(
-      appBar: AppBar(),
-      body: EmptyState(
-        title: AppStrings.restaurantNextStep,
-        subtitle: 'Restaurant $restaurantId',
-        icon: Icons.storefront_outlined,
+      appBar: AppBar(leading: const RestaurantBackButton()),
+      body: isNotFound
+          // Trying again won't help, so offer the way back instead.
+          ? ErrorState(
+              title: AppStrings.restaurantNotFound,
+              icon: Icons.storefront_outlined,
+              retryText: AppStrings.back,
+              onRetry: () => goBackOrHome(context),
+            )
+          : ErrorState.from(error, onRetry: () => ref.invalidate(provider)),
+    );
+  }
+}
+
+class _RestaurantPage extends StatefulWidget {
+  const _RestaurantPage({required this.detail});
+
+  final RestaurantDetail detail;
+
+  @override
+  State<_RestaurantPage> createState() => _RestaurantPageState();
+}
+
+class _RestaurantPageState extends State<_RestaurantPage> {
+  bool _vegOnly = false;
+
+  // TODO(step4): put the dish in the cart.
+  void _add(MenuItem item) => context.showSnackBar(AppStrings.cartNextStep);
+
+  @override
+  Widget build(BuildContext context) {
+    final restaurant = widget.detail.summary;
+    final menu = widget.detail.menu;
+    // Only useful when the menu has both kinds.
+    final canFilterVeg =
+        menu.any((item) => item.isVeg) && menu.any((item) => !item.isVeg);
+    final sections = groupBySection(
+      _vegOnly ? menu.where((item) => item.isVeg) : menu,
+    );
+
+    return Scaffold(
+      bottomNavigationBar: restaurant.isOpen ? null : const ClosedBanner(),
+      // Slivers are the parts of one scrolling page. Dishes are only built
+      // when they are (almost) visible, so a long menu stays fast.
+      body: CustomScrollView(
+        slivers: [
+          RestaurantAppBar(
+            name: restaurant.name,
+            coverImage: restaurant.coverImage,
+          ),
+          SliverToBoxAdapter(child: RestaurantInfo(restaurant: restaurant)),
+          if (canFilterVeg)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: AppSpacing.paddingHorizontalLg,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilterChip(
+                    label: const Text(AppStrings.vegOnly),
+                    selected: _vegOnly,
+                    onSelected: (on) => setState(() => _vegOnly = on),
+                  ),
+                ),
+              ),
+            ),
+          if (menu.isEmpty)
+            const SliverToBoxAdapter(
+              child: EmptyState(
+                title: AppStrings.menuEmpty,
+                subtitle: AppStrings.menuEmptySubtitle,
+                icon: Icons.restaurant_menu_rounded,
+              ),
+            ),
+          for (final MapEntry(key: title, value: items) in sections.entries) ...[
+            SliverPadding(
+              padding: const EdgeInsets.only(top: AppSpacing.lg),
+              sliver: SliverToBoxAdapter(child: SectionHeader(title: title)),
+            ),
+            SliverList.separated(
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (_, index) => _dish(items[index], restaurant.isOpen),
+            ),
+          ],
+          // Keeps the last dish clear of the bottom of the phone.
+          const SliverSafeArea(
+            top: false,
+            sliver: SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _dish(MenuItem item, bool isOpen) {
+    return MenuItemTile(
+      name: item.name,
+      price: item.price,
+      isVeg: item.isVeg,
+      description: item.description,
+      imageUrl: item.image,
+      isBestseller: item.isBestseller,
+      isAvailable: item.isAvailable,
+      onAdd: isOpen ? () => _add(item) : null,
     );
   }
 }

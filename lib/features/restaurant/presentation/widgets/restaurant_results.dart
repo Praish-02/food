@@ -60,7 +60,7 @@ class RestaurantResults extends ConsumerWidget {
           return RestaurantCard(
             name: restaurant.name,
             imageUrl: restaurant.coverImage,
-            cuisines: restaurant.categories.map((c) => c.name).join(', '),
+            cuisines: restaurant.categoryNames,
             rating: restaurant.rating,
             deliveryTime: formatDeliveryTime(
               restaurant.deliveryTimeMin,

@@ -18,4 +18,9 @@ void main() {
     expect(formatDeliveryTime(20, 30), '20-30 min');
     expect(formatDeliveryTime(30, 30), '30 min');
   });
+
+  test('rating count', () {
+    expect(formatRatingCount(1), '1 rating');
+    expect(formatRatingCount(210), '210 ratings');
+  });
 }

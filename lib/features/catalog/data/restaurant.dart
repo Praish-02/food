@@ -77,6 +77,10 @@ class RestaurantSummary {
   final bool isFeatured;
   final String area;
   final String city;
+
+  /// E.g. "Noodles, Dimsum".
+  String get categoryNames =>
+      [for (final category in categories) category.name].join(', ');
 }
 
 /// Everything about one restaurant, including its menu.
@@ -115,4 +119,14 @@ class RestaurantDetail {
 
   /// All dishes in Django's order, sold-out ones included.
   final List<MenuItem> menu;
+}
+
+/// Puts the dishes that have the same section together:
+/// {"Starters": [...], "Main course": [...]}. Keeps Django's order.
+Map<String, List<MenuItem>> groupBySection(Iterable<MenuItem> menu) {
+  final sections = <String, List<MenuItem>>{};
+  for (final item in menu) {
+    sections.putIfAbsent(item.section, () => []).add(item);
+  }
+  return sections;
 }
