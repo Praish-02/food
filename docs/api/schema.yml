@@ -134,6 +134,101 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/addresses/:
+    get:
+      operationId: api_v1_addresses_list
+      description: 'My addresses: the default one first, then the newest.'
+      tags:
+      - Addresses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+          description: ''
+    post:
+      operationId: api_v1_addresses_create
+      description: Add an address. The first one becomes the default by itself.
+      tags:
+      - Addresses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Address'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Address'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+  /api/v1/addresses/{id}/:
+    patch:
+      operationId: api_v1_addresses_partial_update
+      description: |-
+        Change some fields of an address.
+
+        Send `{"is_default": true}` to make it the default; the old default is switched off.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Addresses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    delete:
+      operationId: api_v1_addresses_destroy
+      description: Delete an address. If it was the default, the newest one takes
+        over.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Addresses
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/auth/logout/:
     post:
       operationId: api_v1_auth_logout_create
@@ -454,6 +549,60 @@ paths:
           description: No response body
 components:
   schemas:
+    Address:
+      type: object
+      description: 'For reading and writing. The owner isn''t in here: that is always
+        the logged-in user.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        label:
+          $ref: '#/components/schemas/LabelEnum'
+        house:
+          type: string
+          description: Flat or house number and building.
+          maxLength: 100
+        area:
+          type: string
+          description: Street, area or colony.
+          maxLength: 150
+        landmark:
+          type: string
+          description: For example "Near SBI Bank".
+          maxLength: 100
+        city:
+          type: string
+          maxLength: 100
+        pincode:
+          type: string
+          pattern: ^[1-9][0-9]{5}$
+        contact_name:
+          type: string
+          maxLength: 100
+        contact_phone:
+          type: string
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        is_default:
+          type: boolean
+      required:
+      - area
+      - city
+      - contact_name
+      - contact_phone
+      - house
+      - id
+      - label
+      - pincode
     AuthResponse:
       type: object
       properties:
@@ -545,6 +694,16 @@ components:
       - categories
       - popular_dishes
       - recommended
+    LabelEnum:
+      enum:
+      - home
+      - work
+      - other
+      type: string
+      description: |-
+        * `home` - Home
+        * `work` - Work
+        * `other` - Other
     Logout:
       type: object
       properties:
@@ -644,6 +803,51 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RestaurantList'
+    PatchedAddress:
+      type: object
+      description: 'For reading and writing. The owner isn''t in here: that is always
+        the logged-in user.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        label:
+          $ref: '#/components/schemas/LabelEnum'
+        house:
+          type: string
+          description: Flat or house number and building.
+          maxLength: 100
+        area:
+          type: string
+          description: Street, area or colony.
+          maxLength: 150
+        landmark:
+          type: string
+          description: For example "Near SBI Bank".
+          maxLength: 100
+        city:
+          type: string
+          maxLength: 100
+        pincode:
+          type: string
+          pattern: ^[1-9][0-9]{5}$
+        contact_name:
+          type: string
+          maxLength: 100
+        contact_phone:
+          type: string
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        is_default:
+          type: boolean
     PatchedTodoserializer:
       type: object
       properties:
