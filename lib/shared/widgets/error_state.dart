@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'primary_button.dart';
 
@@ -54,6 +55,20 @@ class ErrorState extends StatelessWidget {
       title: AppStrings.somethingWentWrong,
       subtitle: message,
       icon: Icons.error_outline_rounded,
+      onRetry: onRetry,
+    );
+  }
+
+  /// For anything a provider can fail with. An [ApiException] already has a
+  /// friendly message; other errors are bugs, so their text isn't shown.
+  factory ErrorState.from(Object? error, {VoidCallback? onRetry}) {
+    final apiError = error is ApiException ? error : null;
+    return ErrorState(
+      title: AppStrings.somethingWentWrong,
+      subtitle: apiError?.message,
+      icon: apiError != null && apiError.isNetworkError
+          ? Icons.wifi_off_rounded
+          : Icons.error_outline_rounded,
       onRetry: onRetry,
     );
   }

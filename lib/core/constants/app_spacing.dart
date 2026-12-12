@@ -94,6 +94,12 @@ class AppSpacing {
   static const double cardImageHeight = 160.0;
   static const double bannerHeight = 200.0;
 
+  // ─── Horizontal cards (home screen) ────────────────────────────
+  static const double compactCardWidth = 220.0;
+  static const double compactCardImageHeight = 120.0;
+  static const double dishCardWidth = 150.0;
+  static const double dishCardImageHeight = 100.0;
+
   // ─── Component Sizes ───────────────────────────────────────────
   static const double buttonHeight = 52.0;
   static const double buttonHeightSm = 40.0;

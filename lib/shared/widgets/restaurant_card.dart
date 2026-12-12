@@ -4,6 +4,8 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'app_cached_image.dart';
+import 'rating_chip.dart';
+import 'veg_indicator.dart';
 
 /// Restaurant card used on the Home screen list.
 class RestaurantCard extends StatelessWidget {
@@ -23,7 +25,7 @@ class RestaurantCard extends StatelessWidget {
   });
 
   final String name;
-  final String imageUrl;
+  final String? imageUrl;
   final String cuisines;
   final double rating;
   final String deliveryTime;
@@ -117,24 +119,7 @@ class RestaurantCard extends StatelessWidget {
                       ),
                       if (isVeg) ...[
                         const SizedBox(width: AppSpacing.sm),
-                        Container(
-                          padding: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: AppColors.vegGreen,
-                              width: 1.5,
-                            ),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppColors.vegGreen,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
+                        const VegIndicator(isVeg: true),
                       ],
                     ],
                   ),
@@ -158,34 +143,7 @@ class RestaurantCard extends StatelessWidget {
                   // Rating · delivery time · price for two
                   Row(
                     children: [
-                      // Rating
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _ratingColor(rating),
-                          borderRadius: AppSpacing.borderRadiusXs,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.star_rounded,
-                              size: 12,
-                              color: AppColors.white,
-                            ),
-                            const SizedBox(width: 2),
-                            Text(
-                              rating.toStringAsFixed(1),
-                              style: AppTextStyles.labelSmall(
-                                color: AppColors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      RatingChip(rating: rating),
 
                       _dot(isDark),
 
@@ -241,11 +199,5 @@ class RestaurantCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Color _ratingColor(double rating) {
-    if (rating >= 4.0) return AppColors.success;
-    if (rating >= 3.0) return AppColors.warning;
-    return AppColors.error;
   }
 }

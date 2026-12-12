@@ -56,26 +56,41 @@ class AppStrings {
   static const String invalidEmail = 'Enter a valid email address';
 
   // ─── Home ───────────────────────────────────────────────────────
-  static const String browsingAsGuest = 'You are browsing as a guest';
-  static const String login = 'Login';
-  static const String restaurantsComingSoon = 'Restaurants are coming soon';
-  static const String restaurantsComingSoonSubtitle =
-      'Restaurants and menus will appear here once the catalog API is ready.';
+  static const String home = 'Home';
+  static const String search = 'Search';
+  static const String hello = 'Hello';
+  static const String guest = 'Guest';
+  static const String homeHeading = 'What would you like to eat today?';
+  static const String recommended = 'Recommended';
+  static const String popularDishes = 'Popular dishes';
+  static const String homeEmpty = 'Nothing here yet';
+  static const String homeEmptySubtitle =
+      'Restaurants will appear here soon. Pull down to check again.';
+  static const String delivery = 'delivery';
   static const String searchHint = 'Search for restaurants, dishes...';
   static const String categories = 'Categories';
-  static const String popularRestaurants = 'Popular Restaurants';
   static const String seeAll = 'See all';
   static const String deliveryTime = 'min';
   static const String freeDelivery = 'Free delivery';
 
   // ─── Restaurant / Menu ──────────────────────────────────────────
   static const String menu = 'Menu';
+  static const String newRestaurant = 'New';
+  static const String closed = 'Closed';
+  static const String veg = 'Vegetarian';
+  static const String nonVeg = 'Non-vegetarian';
+  static const String restaurantsNextStep = 'Search is coming in the next step';
+  static const String restaurantNextStep =
+      'The restaurant page is coming in a later step';
   static const String addToCart = 'ADD';
   static const String viewCart = 'View Cart';
   static const String items = 'items';
 
   // ─── Cart ───────────────────────────────────────────────────────
   static const String cart = 'Cart';
+  static const String cartComingSoon = 'Your cart is coming soon';
+  static const String cartComingSoonSubtitle =
+      'You can browse restaurants and menus already.';
   static const String cartEmpty = 'Your cart is empty';
   static const String cartEmptySubtitle = 'Add items from a restaurant to get started';
   static const String itemTotal = 'Item Total';

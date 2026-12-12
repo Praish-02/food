@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/formatters.dart';
 import 'app_cached_image.dart';
 import 'quantity_button.dart';
+import 'veg_indicator.dart';
 
 /// A single menu item row — shows name, price, description, image, and quantity controls.
 class MenuItemTile extends StatelessWidget {
@@ -49,7 +51,7 @@ class MenuItemTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Veg / non-veg indicator
-                _VegIndicator(isVeg: isVeg),
+                VegIndicator(isVeg: isVeg),
                 const SizedBox(height: AppSpacing.xs),
 
                 // Name
@@ -92,7 +94,7 @@ class MenuItemTile extends StatelessWidget {
 
                 // Price
                 Text(
-                  '₹${price.toStringAsFixed(0)}',
+                  formatPrice(price),
                   style: AppTextStyles.priceSmall(),
                 ),
 
@@ -139,33 +141,6 @@ class MenuItemTile extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Small veg/non-veg square indicator.
-class _VegIndicator extends StatelessWidget {
-  const _VegIndicator({required this.isVeg});
-  final bool isVeg;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isVeg ? AppColors.vegGreen : AppColors.nonVegRed;
-
-    return Container(
-      width: 16,
-      height: 16,
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        border: Border.all(color: color, width: 1.5),
-        borderRadius: BorderRadius.circular(3),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-        ),
       ),
     );
   }

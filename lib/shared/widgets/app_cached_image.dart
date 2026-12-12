@@ -2,9 +2,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_spacing.dart';
+import '../../core/extensions/context_extensions.dart';
 
-/// Wrapper around [CachedNetworkImage] for Cloudinary-served images.
-/// Provides consistent placeholder, error, and border-radius styling.
+/// The one way to show a picture from the server. Keeps it on the phone, so
+/// it isn't downloaded again, and shows an icon while it loads, when it fails
+/// and when there is no picture at all ([imageUrl] is null).
 class AppCachedImage extends StatelessWidget {
   const AppCachedImage({
     super.key,
@@ -17,7 +20,7 @@ class AppCachedImage extends StatelessWidget {
     this.errorIcon,
   });
 
-  final String imageUrl;
+  final String? imageUrl;
   final double? width;
   final double? height;
   final double? borderRadius;
@@ -27,39 +30,23 @@ class AppCachedImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? AppColors.cardDark : AppColors.paleGrey;
-
-    Widget image = CachedNetworkImage(
-      imageUrl: imageUrl,
-      width: width,
-      height: height,
-      fit: fit,
-      placeholder: (_, _) => Container(
-        width: width,
-        height: height,
-        color: bgColor,
-        child: Center(
-          child: Icon(
-            placeholderIcon ?? Icons.restaurant_rounded,
-            size: 32,
-            color: AppColors.mediumGrey.withAlpha(120),
-          ),
-        ),
-      ),
-      errorWidget: (_, _, _) => Container(
-        width: width,
-        height: height,
-        color: bgColor,
-        child: Center(
-          child: Icon(
-            errorIcon ?? Icons.broken_image_rounded,
-            size: 32,
-            color: AppColors.mediumGrey.withAlpha(120),
-          ),
-        ),
-      ),
+    final url = imageUrl;
+    final noImage = _iconBox(
+      context,
+      placeholderIcon ?? Icons.restaurant_rounded,
     );
+
+    Widget image = url == null || url.isEmpty
+        ? noImage
+        : CachedNetworkImage(
+            imageUrl: url,
+            width: width,
+            height: height,
+            fit: fit,
+            placeholder: (_, _) => noImage,
+            errorWidget: (_, _, _) =>
+                _iconBox(context, errorIcon ?? Icons.broken_image_rounded),
+          );
 
     if (borderRadius != null && borderRadius! > 0) {
       image = ClipRRect(
@@ -70,4 +57,16 @@ class AppCachedImage extends StatelessWidget {
 
     return image;
   }
+
+  Widget _iconBox(BuildContext context, IconData icon) => Container(
+        width: width,
+        height: height,
+        color: context.isDark ? AppColors.surfaceDark : AppColors.paleGrey,
+        alignment: Alignment.center,
+        child: Icon(
+          icon,
+          size: AppSpacing.iconXxl,
+          color: AppColors.mediumGrey.withAlpha(120),
+        ),
+      );
 }

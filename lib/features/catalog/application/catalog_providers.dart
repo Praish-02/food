@@ -5,7 +5,7 @@ import '../data/home_data.dart';
 import '../data/restaurant.dart';
 
 /// The home screen's data. Loaded once and then remembered.
-/// Pull to refresh: `ref.refresh(homeProvider.future)`.
+/// To load it again: `ref.invalidate(homeProvider)`.
 final homeProvider = FutureProvider<HomeData>((ref) {
   return ref.watch(catalogRepositoryProvider).getHome();
 });
