@@ -13,7 +13,7 @@ class HomeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: AppSpacing.paddingHorizontalLg,
+      padding: AppSpacing.cardMarginHorizontal,
       child: PressableCard(
         onTap: onTap,
         color: context.headerColor,

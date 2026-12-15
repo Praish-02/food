@@ -8,7 +8,7 @@ import 'package:food/core/core.dart';
 import 'package:food/features/auth/presentation/login_screen.dart';
 import 'package:food/features/orders/presentation/order_list_screen.dart';
 import 'package:food/features/orders/presentation/order_screen.dart';
-import 'package:food/features/orders/presentation/widgets/order_card.dart';
+import 'package:food/features/orders/presentation/widgets/order_row.dart';
 import 'package:food/features/profile/presentation/profile_screen.dart';
 import 'package:food/features/restaurant/presentation/restaurant_detail_screen.dart';
 import 'package:food/features/restaurant/presentation/restaurant_list_screen.dart';
@@ -95,10 +95,10 @@ void main() {
   GoRouter router(WidgetTester tester) =>
       GoRouter.of(tester.element(find.byType(Scaffold).first));
 
-  Finder card(String text) =>
-      find.ancestor(of: find.text(text), matching: find.byType(OrderCard));
-  Finder inCard(String restaurant, String text) =>
-      find.descendant(of: card(restaurant), matching: find.text(text));
+  Finder row(String text) =>
+      find.ancestor(of: find.text(text), matching: find.byType(OrderRow));
+  Finder inRow(String restaurant, String text) =>
+      find.descendant(of: row(restaurant), matching: find.text(text));
 
   Future<void> start(
     WidgetTester tester, {
@@ -128,7 +128,11 @@ void main() {
   }
 
   Future<void> pullDown(WidgetTester tester) async {
-    await tester.fling(find.byType(ListView).last, const Offset(0, 400), 1000);
+    await tester.fling(
+      find.bySubtype<ScrollView>().last,
+      const Offset(0, 400),
+      1000,
+    );
     await tester.runFrames();
   }
 
@@ -146,19 +150,25 @@ void main() {
   group('My Orders', () {
     testWidgets('shows the orders, and opens one', (tester) async {
       await openList(tester);
-      expect(find.byType(OrderCard), findsNWidgets(2));
-      expect(inCard('Wok Express', AppStrings.statusPlaced), findsOneWidget);
+      expect(find.byType(OrderRow), findsNWidgets(2));
+      // In one card: no gap between the orders, only a line.
       expect(
-        inCard('Wok Express', '2 x Chilli Chicken Bowl'),
+        tester.getTopLeft(row('Pizza Junction')).dy -
+            tester.getBottomLeft(row('Wok Express')).dy,
+        1,
+      );
+      expect(inRow('Wok Express', AppStrings.statusPlaced), findsOneWidget);
+      expect(
+        inRow('Wok Express', '2 x Chilli Chicken Bowl'),
         findsOneWidget,
       );
-      expect(inCard('Wok Express', '₹380'), findsOneWidget);
+      expect(inRow('Wok Express', '₹380'), findsOneWidget);
       expect(
-        inCard('Pizza Junction', AppStrings.statusDelivered),
+        inRow('Pizza Junction', AppStrings.statusDelivered),
         findsOneWidget,
       );
 
-      await tester.tap(card('Pizza Junction'));
+      await tester.tap(row('Pizza Junction'));
       await tester.runFrames();
       expect(find.text('Order #11'), findsOneWidget);
       expect(find.text(AppStrings.orderPlaced), findsNothing);
@@ -186,20 +196,20 @@ void main() {
       onList = page;
       await tester.tap(find.text(AppStrings.retry));
       await tester.runFrames();
-      expect(find.byType(OrderCard), findsNWidgets(2));
+      expect(find.byType(OrderRow), findsNWidgets(2));
     });
 
     testWidgets('pull down for the newest status', (tester) async {
       await openList(tester);
       setStatus(12, 'accepted');
       await pullDown(tester);
-      expect(inCard('Wok Express', AppStrings.statusAccepted), findsOneWidget);
+      expect(inRow('Wok Express', AppStrings.statusAccepted), findsOneWidget);
 
       // Without internet, the old list stays.
       onList = (_) => serverProblem();
       await pullDown(tester);
       expect(find.text('Server problem'), findsOneWidget);
-      expect(find.byType(OrderCard), findsNWidgets(2));
+      expect(find.byType(OrderRow), findsNWidgets(2));
     });
 
     group('with more pages', () {
@@ -407,7 +417,7 @@ void main() {
 
     testWidgets('cancel: the list shows it too', (tester) async {
       await openList(tester);
-      await tester.tap(card('Wok Express'));
+      await tester.tap(row('Wok Express'));
       await tester.runFrames();
       await cancel(tester);
       expect(find.text(AppStrings.orderCancelled), findsOneWidget);
@@ -415,9 +425,9 @@ void main() {
       expect(find.text(AppStrings.cancelOrder), findsNothing);
 
       await tester.pressBack();
-      expect(inCard('Wok Express', AppStrings.statusCancelled), findsOneWidget);
+      expect(inRow('Wok Express', AppStrings.statusCancelled), findsOneWidget);
       expect(
-        inCard('Pizza Junction', AppStrings.statusDelivered),
+        inRow('Pizza Junction', AppStrings.statusDelivered),
         findsOneWidget,
       );
       expect(requests(ApiEndpoints.orders), 1);

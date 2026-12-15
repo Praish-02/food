@@ -76,7 +76,7 @@ void main() {
     expect(find.textContaining(AppStrings.hello), findsNothing);
     await openTab(tester, AppStrings.profile);
     expect(find.byType(ProfileScreen), findsOneWidget);
-    expect(find.text('+919876543210'), findsOneWidget);
+    expect(find.text('+91 98765 43210'), findsOneWidget);
   });
 
   testWidgets('guests log in to see the profile, and back returns',

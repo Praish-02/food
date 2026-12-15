@@ -18,6 +18,14 @@ class HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const AppHeader(
+      roundedBottom: true,
+      // A little higher than other headers.
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xxl,
+      ),
       child: Column(
         spacing: AppSpacing.md,
         children: [

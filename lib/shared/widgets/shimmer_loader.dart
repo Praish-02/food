@@ -62,7 +62,11 @@ class ShimmerRestaurantCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ShimmerLoader(
       child: Padding(
-        padding: AppSpacing.paddingAllLg,
+        // Where the real card is.
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.cardMargin,
+          vertical: AppSpacing.sm,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -92,35 +96,37 @@ class ShimmerRestaurantCard extends StatelessWidget {
   }
 }
 
-/// Shimmer placeholder for a menu item tile.
-class ShimmerMenuItemTile extends StatelessWidget {
-  const ShimmerMenuItemTile({super.key});
+/// Shimmer placeholder for a menu item row. As wide as it is allowed to be.
+class ShimmerMenuItemRow extends StatelessWidget {
+  const ShimmerMenuItemRow({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ShimmerLoader(
+    return const ShimmerLoader(
       child: Padding(
-        padding: AppSpacing.paddingAllLg,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
         child: Row(
+          spacing: AppSpacing.lg,
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                spacing: AppSpacing.sm,
+                children: [
                   ShimmerBox(width: 160, height: 14),
-                  SizedBox(height: AppSpacing.sm),
-                  ShimmerBox(width: 80, height: 14),
-                  SizedBox(height: AppSpacing.sm),
-                  ShimmerBox(width: 220, height: 10),
-                  SizedBox(height: AppSpacing.xs),
-                  ShimmerBox(width: 180, height: 10),
+                  ShimmerBox(width: double.infinity, height: 10),
+                  ShimmerBox(width: 120, height: 10),
+                  SizedBox(height: AppSpacing.md),
+                  ShimmerBox(width: 60, height: 16),
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.lg),
-            const ShimmerBox(
-              width: AppSpacing.thumbnailMd,
-              height: AppSpacing.thumbnailMd,
+            ShimmerBox(
+              width: AppSpacing.menuRowPictureWidth,
+              height: AppSpacing.menuRowMinHeight - 2 * AppSpacing.md,
               borderRadius: AppSpacing.radiusMd,
             ),
           ],

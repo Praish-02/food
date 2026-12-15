@@ -10,6 +10,7 @@ import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/data/menu_item.dart';
 import '../../catalog/data/restaurant.dart';
 import 'widgets/closed_banner.dart';
+import 'widgets/menu_section.dart';
 import 'widgets/restaurant_app_bar.dart';
 import 'widgets/restaurant_back_button.dart';
 import 'widgets/restaurant_detail_skeleton.dart';
@@ -67,8 +68,30 @@ class _RestaurantPage extends ConsumerStatefulWidget {
   ConsumerState<_RestaurantPage> createState() => _RestaurantPageState();
 }
 
-class _RestaurantPageState extends ConsumerState<_RestaurantPage> {
+class _RestaurantPageState extends ConsumerState<_RestaurantPage>
+    with SingleTickerProviderStateMixin {
   bool _vegOnly = false;
+
+  /// Runs once, when the page appears: the restaurant's card and then the
+  /// dishes on the screen come in one after the other. Dishes further down
+  /// are simply there when the user scrolls to them.
+  late final _entrance = AnimationController(
+    vsync: this,
+    duration: AppSpacing.durationSlow + AppSpacing.durationFast,
+  )..forward();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Some people switch animations off in the settings of their phone.
+    if (MediaQuery.disableAnimationsOf(context)) _entrance.value = 1;
+  }
+
+  @override
+  void dispose() {
+    _entrance.dispose();
+    super.dispose();
+  }
 
   void _add(MenuItem item) => addToCart(
         context,
@@ -88,6 +111,8 @@ class _RestaurantPageState extends ConsumerState<_RestaurantPage> {
     final sections = groupBySection(
       _vegOnly ? menu.where((item) => item.isVeg) : menu,
     );
+    // From the whole menu, so that a section keeps its colour with "Veg only".
+    final sectionOrder = groupBySection(menu).keys.toList();
 
     return Scaffold(
       bottomNavigationBar: restaurant.isOpen
@@ -101,11 +126,20 @@ class _RestaurantPageState extends ConsumerState<_RestaurantPage> {
             name: restaurant.name,
             coverImage: restaurant.coverImage,
           ),
-          SliverToBoxAdapter(child: RestaurantInfo(restaurant: restaurant)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: AppSpacing.pagePadding,
+              child: EntranceTransition(
+                animation: _entrance,
+                end: 0.5,
+                child: RestaurantInfo(restaurant: restaurant),
+              ),
+            ),
+          ),
           if (canFilterVeg)
             SliverToBoxAdapter(
               child: Padding(
-                padding: AppSpacing.paddingHorizontalLg,
+                padding: AppSpacing.cardMarginHorizontal,
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: FilterChip(
@@ -124,17 +158,18 @@ class _RestaurantPageState extends ConsumerState<_RestaurantPage> {
                 icon: Icons.restaurant_menu_rounded,
               ),
             ),
-          for (final MapEntry(key: title, value: items) in sections.entries) ...[
+          // A small gap between the sections, which go from edge to edge.
+          for (final MapEntry(key: title, value: items) in sections.entries)
             SliverPadding(
-              padding: const EdgeInsets.only(top: AppSpacing.lg),
-              sliver: SliverToBoxAdapter(child: SectionHeader(title: title)),
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              sliver: MenuSection(
+                title: title,
+                colorIndex: sectionOrder.indexOf(title),
+                items: items,
+                entrance: _entrance,
+                itemBuilder: (item) => _dish(item, restaurant.isOpen),
+              ),
             ),
-            SliverList.separated(
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (_, index) => _dish(items[index], restaurant.isOpen),
-            ),
-          ],
           // Keeps the last dish clear of the bottom of the phone.
           const SliverSafeArea(
             top: false,
@@ -146,7 +181,7 @@ class _RestaurantPageState extends ConsumerState<_RestaurantPage> {
   }
 
   Widget _dish(MenuItem item, bool isOpen) {
-    return MenuItemTile(
+    return MenuItemRow(
       name: item.name,
       price: item.price,
       isVeg: item.isVeg,

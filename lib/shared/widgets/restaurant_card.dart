@@ -51,7 +51,7 @@ class RestaurantCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.cardMargin,
         vertical: AppSpacing.sm,
       ),
       child: PressableCard(

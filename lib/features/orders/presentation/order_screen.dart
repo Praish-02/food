@@ -85,7 +85,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: AppSpacing.paddingAllLg,
+          padding: AppSpacing.pagePadding,
           children: [
             if (widget.justPlaced) ...[
               const _OrderPlaced(),

@@ -47,7 +47,7 @@ void main() {
     await tester.runFrames();
   }
 
-  Finder dish(String name) => find.widgetWithText(MenuItemTile, name);
+  Finder dish(String name) => find.widgetWithText(MenuItemRow, name);
   Finder onDish(String name, Finder finder) =>
       find.descendant(of: dish(name), matching: finder);
 
@@ -131,6 +131,87 @@ void main() {
       }
       final positions = order.map(top).toList();
       expect(positions, [...positions]..sort());
+    });
+
+    testWidgets('each section title has its own colour, also with "Veg only"',
+        (tester) async {
+      onRestaurant = () => FakeServer.json(
+            restaurantDetailJson(
+              menu: [
+                menuItemJson(id: 1, name: 'Momos', section: 'Starters'),
+                menuItemJson(id: 2, name: 'Paneer', section: 'Mains', isVeg: true),
+                menuItemJson(id: 3, name: 'Kulfi', section: 'Desserts', isVeg: true),
+              ],
+            ),
+          );
+      await open(tester);
+      Color? colorOf(String title) =>
+          tester.widget<Text>(find.text(title)).style?.color;
+      final mains = colorOf('Mains');
+      expect(colorOf('Starters'), isNot(mains));
+      expect(colorOf('Desserts'), isNot(mains));
+      // On the right of the screen.
+      expect(tester.getRect(find.text('Mains')).left, greaterThan(412 / 2));
+
+      await tester.tap(find.text(AppStrings.vegOnly));
+      await tester.runFrames();
+      expect(find.text('Starters'), findsNothing);
+      expect(colorOf('Mains'), mains);
+    });
+
+    testWidgets('dishes go from edge to edge, with only a line between them',
+        (tester) async {
+      onRestaurant = () => FakeServer.json(
+            restaurantDetailJson(
+              menu: [
+                menuItemJson(id: 1, name: 'Momos', section: 'Starters'),
+                menuItemJson(id: 2, name: 'Spring Roll', section: 'Starters'),
+                menuItemJson(id: 3, name: 'Noodle Bowl', section: 'Mains'),
+              ],
+            ),
+          );
+      await open(tester);
+      final first = tester.getRect(dish('Momos'));
+      final second = tester.getRect(dish('Spring Roll'));
+      expect(first.left, 0);
+      expect(first.width, 412);
+      expect(first.height, greaterThanOrEqualTo(AppSpacing.menuRowMinHeight));
+      // The same section: no gap, only the line.
+      expect(second.top - first.bottom, 1);
+      // The next section follows after a small gap.
+      expect(
+        tester.getTopLeft(find.text('Mains')).dy - second.bottom,
+        lessThan(AppSpacing.xxxl),
+      );
+    });
+
+    testWidgets('a dish has the veg mark top left, ADD on its picture',
+        (tester) async {
+      await open(tester);
+      const name = 'Chilli Chicken Bowl';
+      final row = tester.getRect(dish(name));
+      final pictureLeft =
+          row.right - AppSpacing.lg - AppSpacing.menuRowPictureWidth;
+      // The text on the left, ADD on the picture on the right.
+      expect(
+        tester.getRect(onDish(name, find.text(name))).right,
+        lessThanOrEqualTo(pictureLeft),
+      );
+      final add = tester.getRect(
+        onDish(name, find.text(AppStrings.addToCart)),
+      );
+      expect(add.left, greaterThan(pictureLeft));
+      expect(add.right, lessThan(row.right - AppSpacing.lg));
+      expect(add.bottom, lessThan(row.bottom));
+      expect(add.bottom, greaterThan(row.center.dy));
+      // The veg mark in the top-left corner of the dish, above its name.
+      final veg = tester.getRect(onDish(name, find.byType(VegIndicator)));
+      expect(veg.left, row.left + AppSpacing.lg);
+      expect(veg.top, row.top + AppSpacing.md);
+      expect(
+        veg.bottom,
+        lessThan(tester.getTopLeft(onDish(name, find.text(name))).dy),
+      );
     });
 
     testWidgets('a dish shows everything, and can be added',
@@ -306,9 +387,14 @@ void main() {
     expect(find.byTooltip(AppStrings.back).hitTestable(), findsOneWidget);
   });
 
-  for (final brightness in [ThemeMode.light, ThemeMode.dark]) {
-    testWidgets('fits a small phone with large text (${brightness.name})',
-        (tester) async {
+  for (final (brightness, phoneSize) in [
+    (ThemeMode.light, const Size(320, 640)),
+    (ThemeMode.dark, const Size(320, 640)),
+    (ThemeMode.light, const Size(700, 900)),
+  ]) {
+    testWidgets(
+        'fits a ${phoneSize.width.toInt()} wide phone with large text '
+        '(${brightness.name})', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       onRestaurant = () => FakeServer.json({
@@ -327,7 +413,7 @@ void main() {
             'name': 'A Restaurant With A Very Long Name Indeed',
             'is_pure_veg': true,
           });
-      await open(tester, brightness: brightness, phoneSize: const Size(320, 640));
+      await open(tester, brightness: brightness, phoneSize: phoneSize);
       expect(find.byType(ClosedBanner), findsOneWidget);
       for (var i = 0; i < 8; i++) {
         await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));

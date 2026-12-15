@@ -56,7 +56,7 @@ class HomeScreen extends ConsumerWidget {
                   // Scrollable even when the content is short, so that pull to
                   // refresh always works.
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: AppSpacing.paddingVerticalLg,
+                  padding: AppSpacing.paddingVerticalMd,
                   children: [
                     // Data first: during a refresh the old content stays
                     // visible.
@@ -161,7 +161,7 @@ class _HomeContent extends ConsumerWidget {
           ),
           for (final restaurant in data.recommended)
             Padding(
-              padding: AppSpacing.paddingHorizontalLg,
+              padding: AppSpacing.cardMarginHorizontal,
               child: RecommendedCard(
                 restaurant: restaurant,
                 onTap: () => openRestaurant(restaurant.id),

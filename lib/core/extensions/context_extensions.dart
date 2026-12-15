@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_spacing.dart';
+import '../theme/app_shadows.dart';
 
 /// Handy extensions on [BuildContext] to avoid repetitive Theme.of(context) calls.
 extension ContextExtensions on BuildContext {
@@ -42,6 +43,8 @@ extension ContextExtensions on BuildContext {
       isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
   Color get borderColor =>
       isDark ? AppColors.borderDark : AppColors.borderLight;
+  List<BoxShadow> get cardShadow =>
+      isDark ? AppShadows.cardDark : AppShadows.cardLight;
   Color get shimmerBaseColor =>
       isDark ? AppColors.shimmerBaseDark : AppColors.shimmerBase;
   Color get shimmerHighlightColor =>

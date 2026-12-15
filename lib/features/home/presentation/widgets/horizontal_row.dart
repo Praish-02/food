@@ -20,7 +20,7 @@ class HorizontalRow extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       physics: physics,
       clipBehavior: Clip.none, // keeps the shadow of the cards
-      padding: AppSpacing.paddingHorizontalLg,
+      padding: AppSpacing.cardMarginHorizontal,
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,

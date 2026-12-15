@@ -14,6 +14,7 @@ export 'network/api_exception.dart';
 export 'network/guard_request.dart';
 export 'storage/app_prefs.dart';
 export 'storage/token_storage.dart';
+export 'theme/app_shadows.dart';
 export 'theme/app_text_styles.dart';
 export 'theme/app_theme.dart';
 export 'theme/theme_mode_controller.dart';

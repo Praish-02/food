@@ -161,30 +161,43 @@ class _ThemeShowcaseState extends State<ThemeShowcase> {
             ),
             const SizedBox(height: AppSpacing.xxl),
 
-            // ── Menu Item Tile ──
-            Text('Menu Item Tile', style: AppTextStyles.headlineSmall()),
+            // ── Menu Item Row ──
+            Text('Menu Item Row', style: AppTextStyles.headlineSmall()),
             const SizedBox(height: AppSpacing.md),
-            MenuItemTile(
-              name: 'Paneer Butter Masala',
-              price: 249,
-              description: 'Creamy paneer cooked in a rich tomato-butter gravy',
-              imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/sample',
-              isVeg: true,
-              isBestseller: true,
-              quantity: _quantity,
-              onAdd: () => setState(() => _quantity++),
-              onRemove: () => setState(() {
-                if (_quantity > 0) _quantity--;
-              }),
-            ),
-            const Divider(height: 1),
-            const MenuItemTile(
-              name: 'Chicken Biryani',
-              price: 299,
-              description: 'Aromatic basmati rice layered with tender chicken',
-              imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/sample',
-              isVeg: false,
-              isAvailable: false,
+            ShadowCard(
+              child: Column(
+                children: [
+                  MenuItemRow(
+                    name: 'Paneer Tikka',
+                    price: 220,
+                    description:
+                        'Tandoor-grilled cottage cheese with bell peppers',
+                    imageUrl:
+                        'https://res.cloudinary.com/demo/image/upload/v1/sample',
+                    isVeg: true,
+                    isBestseller: true,
+                    quantity: _quantity,
+                    onAdd: () => setState(() => _quantity++),
+                    onRemove: () => setState(() {
+                      if (_quantity > 0) _quantity--;
+                    }),
+                  ),
+                  const Divider(
+                    height: 1,
+                    indent: AppSpacing.lg,
+                    endIndent: AppSpacing.lg,
+                  ),
+                  const MenuItemRow(
+                    name: 'Chicken Biryani',
+                    price: 260,
+                    description: 'Aromatic basmati rice, slow-cooked chicken',
+                    imageUrl:
+                        'https://res.cloudinary.com/demo/image/upload/v1/sample',
+                    isVeg: false,
+                    isAvailable: false,
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.xxl),
 
@@ -268,7 +281,7 @@ class _ThemeShowcaseState extends State<ThemeShowcase> {
             const SizedBox(height: AppSpacing.md),
             const ShimmerRestaurantCard(),
             const SizedBox(height: AppSpacing.md),
-            const ShimmerMenuItemTile(),
+            const ShimmerMenuItemRow(),
 
             const SizedBox(height: AppSpacing.giant),
           ],

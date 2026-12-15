@@ -98,7 +98,7 @@ class _CartContent extends ConsumerWidget {
       onRefresh: () => _refresh(context, ref),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: AppSpacing.paddingAllLg,
+        padding: AppSpacing.pagePadding,
         children: [
           Card(
             clipBehavior: Clip.antiAlias,

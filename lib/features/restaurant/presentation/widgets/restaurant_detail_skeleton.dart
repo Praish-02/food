@@ -17,37 +17,38 @@ class RestaurantDetailSkeleton extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // As high as the real picture, so nothing jumps.
-              ShimmerBox(
-                width: double.infinity,
-                height: AppSpacing.bannerHeight + context.viewPadding.top,
-                borderRadius: 0,
+              // As high as the real picture and as round at the bottom, so
+              // nothing jumps.
+              ClipRRect(
+                borderRadius: AppSpacing.headerBorderRadius,
+                child: ShimmerBox(
+                  width: double.infinity,
+                  height: AppSpacing.bannerHeight + context.viewPadding.top,
+                  borderRadius: 0,
+                ),
               ),
+              // The restaurant's card.
               const Padding(
-                padding: AppSpacing.paddingAllLg,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpacing.md,
-                  children: [
-                    ShimmerBox(
-                      width: AppSpacing.dishCardWidth,
-                      height: AppSpacing.xxl,
-                    ),
-                    ShimmerBox(
-                      width: AppSpacing.dishCardWidth,
-                      height: AppSpacing.lg,
-                    ),
-                    ShimmerBox(
-                      width: AppSpacing.dishCardWidth,
-                      height: AppSpacing.lg,
-                    ),
-                  ],
+                padding: AppSpacing.pagePadding,
+                child: ShimmerBox(
+                  width: double.infinity,
+                  height: AppSpacing.restaurantInfoSkeletonHeight,
+                  borderRadius: AppSpacing.radiusXl,
                 ),
               ),
             ],
           ),
         ),
-        for (var i = 0; i < 4; i++) const ShimmerMenuItemTile(),
+        // In the shape of the menu: dishes with a line between them.
+        for (var i = 0; i < 3; i++) ...[
+          if (i > 0)
+            const Divider(
+              height: 1,
+              indent: AppSpacing.lg,
+              endIndent: AppSpacing.lg,
+            ),
+          const ShimmerMenuItemRow(),
+        ],
       ],
     );
   }

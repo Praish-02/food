@@ -72,6 +72,28 @@ class AppColors {
   static const Color mediumGrey = Color(0xFF9C8D80); // icons in text fields
   static const Color shadow = Color(0x332C1E16); // soft and warm
 
+  /// The two shadows under a dish card: a close, sharp one and a wide, soft
+  /// one. Warm brown, like [shadow].
+  static const Color shadowNear = Color(0x142C1E16);
+  static const Color shadowFar = Color(0x1F2C1E16);
+
+  /// Under cards in dark mode, and under labels on top of a picture.
+  static const Color shadowBlack = Color(0x40000000);
+
+  // ─── Menu sections ──────────────────────────────────────────────
+  /// The colours of the section titles in a menu, used one after the other,
+  /// so that sections next to each other never look the same. A deep shade
+  /// for light mode and a bright one for dark mode: both can be read on a
+  /// see-through version of themselves, which is the tag's background.
+  static const List<({Color light, Color dark})> sectionTags = [
+    (light: Color(0xFF92400E), dark: Color(0xFFFFB347)), // amber
+    (light: Color(0xFF166534), dark: Color(0xFF4ADE80)), // green
+    (light: Color(0xFF1D4ED8), dark: Color(0xFF8AB4FF)), // blue
+    (light: Color(0xFFBE123C), dark: Color(0xFFFB7185)), // rose
+    (light: Color(0xFF7E22CE), dark: Color(0xFFC99BFF)), // purple
+    (light: Color(0xFF0F766E), dark: Color(0xFF2DD4BF)), // teal
+  ];
+
   // ─── Loading shapes ─────────────────────────────────────────────
   static const Color shimmerBase = Color(0xFFEDE5DA);
   static const Color shimmerHighlight = Color(0xFFFAF5EE);

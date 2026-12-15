@@ -25,22 +25,30 @@ class RestaurantAppBar extends StatelessWidget {
       expandedHeight: AppSpacing.bannerHeight,
       leading: const RestaurantBackButton(),
       title: _NameWhenCollapsed(name: name),
-      flexibleSpace: FlexibleSpaceBar(
-        background: Stack(
-          fit: StackFit.expand,
-          children: [
-            AppCachedImage(imageUrl: coverImage),
-            // Keeps the phone's clock and battery readable on any picture.
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: const Alignment(0, -0.5), // the top quarter
-                  colors: [header.withAlpha(200), header.withAlpha(0)],
+      // Rounded at the bottom, unlike other bars. The shape doesn't cut off
+      // the picture: that happens below, at whatever height it has now.
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppSpacing.headerBorderRadius,
+      ),
+      flexibleSpace: ClipRRect(
+        borderRadius: AppSpacing.headerBorderRadius,
+        child: FlexibleSpaceBar(
+          background: Stack(
+            fit: StackFit.expand,
+            children: [
+              AppCachedImage(imageUrl: coverImage),
+              // Keeps the phone's clock and battery readable on any picture.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: const Alignment(0, -0.5), // the top quarter
+                    colors: [header.withAlpha(200), header.withAlpha(0)],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

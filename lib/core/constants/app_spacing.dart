@@ -41,6 +41,18 @@ class AppSpacing {
   static const EdgeInsets screenPadding =
       EdgeInsets.symmetric(horizontal: lg, vertical: sm);
 
+  // ─── Cards on a page ────────────────────────────────────────────
+  /// Between the edge of the screen and a card: small, so that cards are
+  /// almost as wide as the screen. Text that isn't in a card, such as a
+  /// heading, stays [lg] from the edge, in line with the text in the cards.
+  static const double cardMargin = sm;
+  static const EdgeInsets cardMarginHorizontal =
+      EdgeInsets.symmetric(horizontal: cardMargin);
+
+  /// Around a list of cards.
+  static const EdgeInsets pagePadding =
+      EdgeInsets.symmetric(horizontal: cardMargin, vertical: md);
+
   // ─── Border Radius ──────────────────────────────────────────────
   static const double radiusXs = 4.0;
   static const double radiusSm = 8.0;
@@ -64,6 +76,11 @@ class AppSpacing {
       BorderRadius.circular(radiusXxl);
   static final BorderRadius borderRadiusRound =
       BorderRadius.circular(radiusRound);
+
+  /// The rounded bottom of the Home header and of a restaurant's cover.
+  /// Other bars at the top of a screen are square.
+  static const BorderRadius headerBorderRadius =
+      BorderRadius.vertical(bottom: Radius.circular(radiusXl));
 
   // ─── Elevation / Shadow ─────────────────────────────────────────
   static const double elevationNone = 0.0;
@@ -101,6 +118,18 @@ class AppSpacing {
   static const double dishCardImageHeight = 110.0;
   static const double dishCardSkeletonHeight = 250.0;
 
+  // ─── Restaurant menu ───────────────────────────────────────────
+  /// The picture on the right of a dish in the menu.
+  static const double menuRowPictureWidth = 120.0;
+
+  /// A dish in the menu is never lower than this, so that its picture isn't
+  /// a thin strip.
+  static const double menuRowMinHeight = 140.0;
+
+  /// The box with the rating on the restaurant's card.
+  static const double ratingBoxMaxWidth = 120.0;
+  static const double restaurantInfoSkeletonHeight = 190.0;
+
   // ─── Component Sizes ───────────────────────────────────────────
   static const double buttonHeight = 52.0;
   static const double buttonHeightSm = 40.0;
@@ -108,9 +137,11 @@ class AppSpacing {
   static const double appBarHeight = 56.0;
   static const double bottomBarHeight = 64.0;
   static const double chipHeight = 36.0;
+
+  /// The tinted square with an icon at the start of a row in a list.
+  static const double listIconBox = 40.0;
   static const double tabLineHeight = 3.0;
   static const double addressCardSkeletonHeight = 170.0;
-  static const double orderCardSkeletonHeight = 120.0;
   static const double orderSkeletonHeight = 220.0;
 
   // ─── Animation Durations ───────────────────────────────────────

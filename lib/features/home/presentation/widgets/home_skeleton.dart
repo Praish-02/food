@@ -40,7 +40,7 @@ class HomeSkeleton extends StatelessWidget {
   );
 
   Widget _wide({required double height}) => Padding(
-        padding: AppSpacing.paddingHorizontalLg,
+        padding: AppSpacing.cardMarginHorizontal,
         child: ShimmerBox(
           width: double.infinity,
           height: height,

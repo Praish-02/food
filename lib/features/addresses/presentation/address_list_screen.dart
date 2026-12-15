@@ -116,7 +116,7 @@ class _AddressListScreenState extends ConsumerState<AddressListScreen> {
           onRefresh: _refresh,
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: AppSpacing.paddingAllLg,
+            padding: AppSpacing.pagePadding,
             itemCount: list.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.lg),
             itemBuilder: (_, index) {
@@ -149,7 +149,7 @@ class _AddressSkeleton extends StatelessWidget {
     return ShimmerLoader(
       child: ShimmerList(
         count: 3,
-        padding: AppSpacing.paddingAllLg,
+        padding: AppSpacing.pagePadding,
         itemBuilder: (_, _) => const Padding(
           padding: EdgeInsets.only(bottom: AppSpacing.lg),
           child: ShimmerBox(

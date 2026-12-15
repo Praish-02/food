@@ -74,7 +74,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         body: AbsorbPointer(
           absorbing: isBusy,
           child: ListView(
-            padding: AppSpacing.paddingAllLg,
+            padding: AppSpacing.pagePadding,
             children: [
               const CartAddress(),
               const SizedBox(height: AppSpacing.lg),

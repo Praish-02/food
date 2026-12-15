@@ -212,6 +212,12 @@ class AppStrings {
   static const String logoutConfirmTitle = 'Logout?';
   static const String logoutConfirmMessage = 'Are you sure you want to logout?';
   static const String noEmail = 'No email added';
+  static const String email = 'Email';
+  static const String role = 'Role';
+  static const String accountSection = 'Account';
+  static const String activitySection = 'Orders & addresses';
+  static const String myOrdersSubtitle = 'Follow an order, or see past ones';
+  static const String savedAddressesSubtitle = 'Where we bring your food';
   static const String profileNotLoaded = "Couldn't load your profile";
   static const String confirm = 'Confirm';
   static const String cancel = 'Cancel';
