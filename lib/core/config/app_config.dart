@@ -3,14 +3,20 @@
 class AppConfig {
   AppConfig._();
 
-  /// API base URL — change per environment.
-  /// TODO: Replace with your actual Django server URL.
-  static const String baseUrl = 'http://172.16.224.206:8000/api/v1';
-
+  /// The Django server. Without --dart-define it is your computer (flutter run).
+  /// For the server on Render, build with (see docs/RENDER.md of the backend):
+  ///   `flutter build apk --release --dart-define=API_URL=https://<your-name>.onrender.com/api/v1`
+  static const String baseUrl = String.fromEnvironment(
+    'API_URL',
+    defaultValue: 'http://172.16.224.206:8000/api/v1',
+  );
 
   /// Request timeout in milliseconds.
   static const int connectTimeout = 15000;
-  static const int receiveTimeout = 15000;
+
+  /// Long on purpose: a free Render server that went to sleep needs about a
+  /// minute to wake up and answer the first request.
+  static const int receiveTimeout = 60000;
 
   /// Restaurants per page in the list (Django allows up to 50).
   /// To try the infinite scroll with little data, start the app with:
