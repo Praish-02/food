@@ -12,6 +12,7 @@ class AppPrefs {
   static const _onboardingSeenKey = 'onboarding_seen';
   static const _themeModeKey = 'theme_mode';
   static const _cartKey = 'cart';
+  static const _offersKey = 'offers';
 
   /// Opens the storage. Called once in main() before the app starts.
   static Future<AppPrefs> open() async {
@@ -35,6 +36,12 @@ class AppPrefs {
   String? get cartJson => _box.get(_cartKey) as String?;
 
   Future<void> setCartJson(String json) => _box.put(_cartKey, json);
+
+  /// Offers and festival wishes as notifications. On until the user
+  /// switches them off on the profile page.
+  bool get offersEnabled => _box.get(_offersKey, defaultValue: true) as bool;
+
+  Future<void> setOffersEnabled(bool on) => _box.put(_offersKey, on);
 }
 
 /// Set in main() to the opened [AppPrefs].

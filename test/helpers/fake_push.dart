@@ -13,20 +13,33 @@ class FakePushMessages implements PushMessages {
   String? token;
 
   /// The notification that started the app.
-  OrderMessage? first;
+  PushMessage? first;
+
+  /// The topics this phone joined.
+  final topics = <String>{};
 
   final _newTokens = StreamController<String>.broadcast(sync: true);
-  final _received = StreamController<OrderMessage>.broadcast(sync: true);
-  final _tapped = StreamController<OrderMessage>.broadcast(sync: true);
+  final _received = StreamController<PushMessage>.broadcast(sync: true);
+  final _tapped = StreamController<PushMessage>.broadcast(sync: true);
 
   void changeToken(String token) => _newTokens.add(token);
   void receive(int orderId) => _received.add(message(orderId));
   void tap(int orderId) => _tapped.add(message(orderId));
+  void receiveOffer({int? restaurantId}) =>
+      _received.add(offer(restaurantId: restaurantId));
+  void tapOffer({int? restaurantId}) =>
+      _tapped.add(offer(restaurantId: restaurantId));
 
-  static OrderMessage message(int orderId) => OrderMessage(
+  static PushMessage message(int orderId) => PushMessage(
         orderId: orderId,
         title: 'Title $orderId',
         body: 'Body $orderId',
+      );
+
+  static PushMessage offer({int? restaurantId}) => PushMessage(
+        restaurantId: restaurantId,
+        title: 'Happy Diwali',
+        body: 'From all of us',
       );
 
   @override
@@ -39,13 +52,19 @@ class FakePushMessages implements PushMessages {
   Stream<String> get newTokens => _newTokens.stream;
 
   @override
-  Stream<OrderMessage> get received => _received.stream;
+  Future<void> subscribe(String topic) async => topics.add(topic);
 
   @override
-  Stream<OrderMessage> get tapped => _tapped.stream;
+  Future<void> unsubscribe(String topic) async => topics.remove(topic);
 
   @override
-  Future<OrderMessage?> tappedToStart() async {
+  Stream<PushMessage> get received => _received.stream;
+
+  @override
+  Stream<PushMessage> get tapped => _tapped.stream;
+
+  @override
+  Future<PushMessage?> tappedToStart() async {
     final message = first;
     first = null; // Firebase gives it only once
     return message;

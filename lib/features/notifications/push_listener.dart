@@ -12,7 +12,7 @@ import 'push_messages.dart';
 import 'push_registration.dart';
 
 /// Around the whole app: switches the notifications on after the login, and
-/// opens the order when the user taps one.
+/// opens the order (or the restaurant of an offer) when the user taps one.
 class PushListener extends ConsumerStatefulWidget {
   const PushListener({super.key, required this.child});
 
@@ -23,8 +23,8 @@ class PushListener extends ConsumerStatefulWidget {
 }
 
 class _PushListenerState extends ConsumerState<PushListener> {
-  StreamSubscription<OrderMessage>? _received;
-  StreamSubscription<OrderMessage>? _tapped;
+  StreamSubscription<PushMessage>? _received;
+  StreamSubscription<PushMessage>? _tapped;
 
   @override
   void initState() {
@@ -58,23 +58,33 @@ class _PushListenerState extends ConsumerState<PushListener> {
 
   /// While the app is open, Android doesn't show the notification. So the app
   /// does it, and the order on the screen changes right away.
-  void _show(OrderMessage message) {
+  void _show(PushMessage message) {
     context.showSnackBar('${message.title}. ${message.body}');
-    _refresh(message);
+    final orderId = message.orderId;
+    if (orderId != null) _refresh(orderId);
   }
 
-  void _refresh(OrderMessage message) {
+  void _refresh(int orderId) {
     ref.invalidate(ordersProvider);
-    ref.invalidate(orderProvider(message.orderId));
+    ref.invalidate(orderProvider(orderId));
   }
 
-  void _open(OrderMessage message) {
+  void _open(PushMessage message) {
     if (!ref.read(authControllerProvider).isLoggedIn) return;
-    _refresh(message);
+    final orderId = message.orderId;
+    if (orderId != null) _refresh(orderId);
+    final page = orderId != null
+        ? AppRoutes.order(orderId)
+        : switch (message.restaurantId) {
+            final int id => AppRoutes.restaurant(id),
+            // A wish without a restaurant: the app opening is enough.
+            null => null,
+          };
+    if (page == null) return;
     // First the home screen, so that back goes there.
     ref.read(routerProvider)
       ..go(AppRoutes.home)
-      ..push(AppRoutes.order(message.orderId));
+      ..push(page);
   }
 
   @override

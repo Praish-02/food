@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food/core/core.dart';
+import 'package:food/features/notifications/push_registration.dart';
 
 import '../../helpers/fake_push.dart';
 import '../../helpers/fake_server.dart';
@@ -26,6 +28,7 @@ void main() {
             'results': [orderJson(status: status)],
           }),
         '/orders/12/' => FakeServer.json(orderJson(status: status)),
+        '/restaurants/3/' => FakeServer.json(restaurantDetailJson()),
         ApiEndpoints.devices ||
         ApiEndpoints.removeDevice =>
           FakeServer.json(null, status: 204),
@@ -120,6 +123,59 @@ void main() {
 
     expect(find.text('Title 12. Body 12'), findsOneWidget);
     expect(find.text(AppStrings.statusOnTheWayInfo), findsOneWidget);
+  });
+
+  testWidgets('an offer while the app is open shows its text',
+      (tester) async {
+    final push = FakePushMessages();
+    await tester.pumpApp(server, loggedIn: true, push: push);
+    push.receiveOffer();
+    await tester.pump();
+    expect(find.text('Happy Diwali. From all of us'), findsOneWidget);
+  });
+
+  testWidgets('tapping an offer opens its restaurant', (tester) async {
+    final push = FakePushMessages();
+    await tester.pumpApp(server, loggedIn: true, push: push);
+
+    push.tapOffer(restaurantId: 3);
+    await tester.runFrames();
+    expect(find.text('Wok Express'), findsWidgets);
+
+    await tester.pressBack();
+    expect(find.text(AppStrings.popularDishes), findsOneWidget);
+  });
+
+  testWidgets('tapping a wish without a restaurant only opens the app',
+      (tester) async {
+    final push = FakePushMessages();
+    await tester.pumpApp(server, loggedIn: true, push: push);
+    await tester.tap(find.text(AppStrings.profile));
+    await tester.runFrames();
+
+    push.tapOffer();
+    await tester.runFrames();
+    expect(find.text(AppStrings.offersSetting), findsOneWidget); // still here
+  });
+
+  testWidgets('offers can be switched off on the profile page',
+      (tester) async {
+    final push = FakePushMessages();
+    final prefs = FakePrefs();
+    await tester.pumpApp(server, loggedIn: true, push: push, prefs: prefs);
+    expect(push.topics, {offersTopic});
+
+    await tester.tap(find.text(AppStrings.profile));
+    await tester.runFrames();
+    await tester.scrollAndTap(find.text(AppStrings.offersSetting));
+    await tester.runFrames();
+    expect(push.topics, isEmpty);
+    expect(prefs.offersEnabled, isFalse);
+
+    await tester.tap(find.byType(Switch));
+    await tester.runFrames();
+    expect(push.topics, {offersTopic});
+    expect(prefs.offersEnabled, isTrue);
   });
 
   testWidgets('My Orders shows the new status right away', (tester) async {

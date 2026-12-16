@@ -218,6 +218,9 @@ class AppStrings {
   static const String activitySection = 'Orders & addresses';
   static const String myOrdersSubtitle = 'Follow an order, or see past ones';
   static const String savedAddressesSubtitle = 'Where we bring your food';
+  static const String notificationsSection = 'Notifications';
+  static const String offersSetting = 'Offers and festival wishes';
+  static const String offersSettingSubtitle = 'Order updates always come';
   static const String profileNotLoaded = "Couldn't load your profile";
   static const String confirm = 'Confirm';
   static const String cancel = 'Cancel';

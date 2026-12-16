@@ -15,6 +15,7 @@ class FakePrefs implements AppPrefs {
     this.onboardingSeen = true,
     this.themeMode = ThemeMode.system,
     this.cartJson,
+    this.offersEnabled = true,
   });
 
   @override
@@ -34,6 +35,12 @@ class FakePrefs implements AppPrefs {
 
   @override
   Future<void> setCartJson(String json) async => cartJson = json;
+
+  @override
+  bool offersEnabled;
+
+  @override
+  Future<void> setOffersEnabled(bool on) async => offersEnabled = on;
 }
 
 extension PumpApp on WidgetTester {

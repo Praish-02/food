@@ -10,11 +10,18 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Notifications come with sound and on top of the screen. Django uses
-        // the same name, "orders".
+        // Two kinds, so that offers can be switched off in the phone's settings
+        // without the orders. Django uses the same names.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel("orders", "Your orders", NotificationManager.IMPORTANCE_HIGH)
-            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            val manager = getSystemService(NotificationManager::class.java)
+            // With sound and on top of the screen.
+            manager.createNotificationChannel(
+                NotificationChannel("orders", "Your orders", NotificationManager.IMPORTANCE_HIGH)
+            )
+            // With sound, but only in the list at the top.
+            manager.createNotificationChannel(
+                NotificationChannel("announcements", "Offers and wishes", NotificationManager.IMPORTANCE_DEFAULT)
+            )
         }
     }
 }

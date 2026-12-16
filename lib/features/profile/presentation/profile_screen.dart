@@ -7,6 +7,7 @@ import '../../../core/core.dart';
 import '../../../shared/shared.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/data/app_user.dart';
+import '../../notifications/push_registration.dart';
 
 /// The logged-in user's profile. Protected: guests are sent to login first.
 ///
@@ -34,6 +35,8 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authControllerProvider).user;
+    final offersOn = ref.watch(offersEnabledProvider);
+    final offers = ref.read(offersEnabledProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.profile)),
@@ -79,6 +82,22 @@ class ProfileScreen extends ConsumerWidget {
                       title: AppStrings.savedAddresses,
                       subtitle: AppStrings.savedAddressesSubtitle,
                       onTap: () => context.push(AppRoutes.addresses),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const _SectionLabel(AppStrings.notificationsSection),
+                _RowsCard(
+                  rows: [
+                    _Row(
+                      icon: Icons.campaign_outlined,
+                      title: AppStrings.offersSetting,
+                      subtitle: AppStrings.offersSettingSubtitle,
+                      onTap: () => offers.choose(!offersOn),
+                      trailing: Switch(
+                        value: offersOn,
+                        onChanged: offers.choose,
+                      ),
                     ),
                   ],
                 ),
@@ -234,12 +253,16 @@ class _Row extends StatelessWidget {
     this.subtitle,
     this.onTap,
     this.color,
+    this.trailing,
   });
 
   final IconData icon;
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
+
+  /// At the right instead of the arrow, such as a switch.
+  final Widget? trailing;
 
   /// For the icon and title instead of the normal ones, e.g. red for Logout.
   final Color? color;
@@ -277,9 +300,13 @@ class _Row extends StatelessWidget {
               subtitle,
               style: AppTextStyles.bodySmall(color: context.textSecondaryColor),
             ),
-      trailing: onTap != null && color == null
-          ? Icon(Icons.chevron_right_rounded, color: context.textSecondaryColor)
-          : null,
+      trailing: trailing ??
+          (onTap != null && color == null
+              ? Icon(
+                  Icons.chevron_right_rounded,
+                  color: context.textSecondaryColor,
+                )
+              : null),
     );
   }
 }

@@ -3,17 +3,24 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// A notification about an order.
-class OrderMessage {
-  const OrderMessage({
-    required this.orderId,
+/// A notification: about an order, or an announcement for everybody (an
+/// offer, a festival wish), which can be about a restaurant.
+class PushMessage {
+  const PushMessage({
     required this.title,
     required this.body,
+    this.orderId,
+    this.restaurantId,
   });
 
-  final int orderId;
   final String title;
   final String body;
+
+  /// Set when it is about an order: a tap opens that order.
+  final int? orderId;
+
+  /// Set when an announcement is about a restaurant: a tap opens it.
+  final int? restaurantId;
 }
 
 /// The notifications that come in through Firebase. Everything of Firebase is
@@ -54,34 +61,43 @@ class PushMessages {
   /// Firebase sometimes changes the address.
   Stream<String> get newTokens => FirebaseMessaging.instance.onTokenRefresh;
 
+  /// From now on this phone also gets what Django sends to everybody in
+  /// [topic]. Firebase remembers it, also after the app was closed.
+  Future<void> subscribe(String topic) =>
+      _quietly(() => FirebaseMessaging.instance.subscribeToTopic(topic));
+
+  Future<void> unsubscribe(String topic) =>
+      _quietly(() => FirebaseMessaging.instance.unsubscribeFromTopic(topic));
+
   /// Came in while the app is open. Android doesn't show these.
-  Stream<OrderMessage> get received => _orders(FirebaseMessaging.onMessage);
+  Stream<PushMessage> get received =>
+      FirebaseMessaging.onMessage.map(_messageFrom);
 
   /// The user tapped a notification while the app was in the background.
-  Stream<OrderMessage> get tapped =>
-      _orders(FirebaseMessaging.onMessageOpenedApp);
+  Stream<PushMessage> get tapped =>
+      FirebaseMessaging.onMessageOpenedApp.map(_messageFrom);
 
   /// The notification that started the app, or null.
-  Future<OrderMessage?> tappedToStart() async {
+  Future<PushMessage?> tappedToStart() async {
     final message = await FirebaseMessaging.instance.getInitialMessage();
-    return message == null ? null : _orderFrom(message);
+    return message == null ? null : _messageFrom(message);
   }
 
-  static Stream<OrderMessage> _orders(Stream<RemoteMessage> messages) =>
-      messages
-          .map(_orderFrom)
-          .where((message) => message != null)
-          .cast<OrderMessage>();
+  static PushMessage _messageFrom(RemoteMessage message) => PushMessage(
+        title: message.notification?.title ?? '',
+        body: message.notification?.body ?? '',
+        orderId: int.tryParse('${message.data['order_id']}'),
+        restaurantId: int.tryParse('${message.data['restaurant_id']}'),
+      );
 
-  /// Null when it isn't about an order.
-  static OrderMessage? _orderFrom(RemoteMessage message) {
-    final orderId = int.tryParse('${message.data['order_id']}');
-    if (orderId == null) return null;
-    return OrderMessage(
-      orderId: orderId,
-      title: message.notification?.title ?? '',
-      body: message.notification?.body ?? '',
-    );
+  /// Offers are not important enough for an error: it tries again at the
+  /// next start.
+  static Future<void> _quietly(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (_) {
+      debugPrint('Notifications: Firebase could not change the topics.');
+    }
   }
 }
 
