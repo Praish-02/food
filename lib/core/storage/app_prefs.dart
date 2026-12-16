@@ -13,6 +13,7 @@ class AppPrefs {
   static const _themeModeKey = 'theme_mode';
   static const _cartKey = 'cart';
   static const _offersKey = 'offers';
+  static const _offersSeenKey = 'offers_seen_at';
 
   /// Opens the storage. Called once in main() before the app starts.
   static Future<AppPrefs> open() async {
@@ -42,6 +43,14 @@ class AppPrefs {
   bool get offersEnabled => _box.get(_offersKey, defaultValue: true) as bool;
 
   Future<void> setOffersEnabled(bool on) => _box.put(_offersKey, on);
+
+  /// When the newest offer on the Offers & news page was sent. Older ones
+  /// don't light the red dot on the bell. Null = the page was never opened.
+  DateTime? get offersSeenAt =>
+      DateTime.tryParse(_box.get(_offersSeenKey, defaultValue: '') as String);
+
+  Future<void> setOffersSeenAt(DateTime time) =>
+      _box.put(_offersSeenKey, time.toUtc().toIso8601String());
 }
 
 /// Set in main() to the opened [AppPrefs].

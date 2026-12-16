@@ -16,7 +16,6 @@ import 'package:food/features/cart/presentation/widgets/cart_address.dart';
 import 'package:food/features/cart/presentation/widgets/cart_item_tile.dart';
 import 'package:food/features/catalog/data/menu_item.dart';
 import 'package:food/features/home/presentation/home_screen.dart';
-import 'package:food/features/home/presentation/widgets/home_banner.dart';
 import 'package:food/features/home/presentation/widgets/home_header.dart';
 import 'package:food/features/orders/presentation/checkout_screen.dart';
 import 'package:food/shared/shared.dart';
@@ -220,7 +219,7 @@ void main() {
       expect(requests('PATCH'), isEmpty);
 
       // The cart uses it too.
-      await tester.scrollAndTap(find.text(AppStrings.addToCart));
+      await tester.scrollAndTap(find.byTooltip(AppStrings.addToCart));
       router(tester).go(AppRoutes.cart);
       await tester.runFrames();
       expect(inCart(find.textContaining('Office 3')), findsOneWidget);
@@ -282,7 +281,7 @@ void main() {
     testWidgets('pulling down only loads a missing address', (tester) async {
       Future<void> pullDown() async {
         await tester.fling(
-          find.byType(HomeBanner),
+          find.byType(HomeHeader),
           const Offset(0, 400),
           1000,
         );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food/core/core.dart';
+import 'package:food/features/notifications/presentation/offers_screen.dart';
 import 'package:food/features/notifications/push_registration.dart';
 
 import '../../helpers/fake_push.dart';
@@ -146,7 +147,7 @@ void main() {
     expect(find.text(AppStrings.popularDishes), findsOneWidget);
   });
 
-  testWidgets('tapping a wish without a restaurant only opens the app',
+  testWidgets('tapping a wish without a restaurant opens Offers & news',
       (tester) async {
     final push = FakePushMessages();
     await tester.pumpApp(server, loggedIn: true, push: push);
@@ -155,7 +156,9 @@ void main() {
 
     push.tapOffer();
     await tester.runFrames();
-    expect(find.text(AppStrings.sendFeedback), findsOneWidget); // still here
+    expect(find.byType(OffersScreen), findsOneWidget);
+    await tester.pressBack();
+    expect(find.text(AppStrings.popularDishes), findsOneWidget); // Home
   });
 
   testWidgets('offers can be switched off in the notification settings',

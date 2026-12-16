@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_text_styles.dart';
 
 /// Styled icon button with optional badge.
@@ -38,8 +38,8 @@ class AppIconButton extends StatelessWidget {
         isLabelVisible: count > 0,
         label: Text(count > 9 ? '9+' : '$count'),
         textStyle: AppTextStyles.badge(),
-        textColor: AppColors.onHighlight,
-        backgroundColor: AppColors.highlight,
+        textColor: context.onAccentColor,
+        backgroundColor: context.accentColor,
         child: Icon(icon, size: size),
       ),
       color: color,

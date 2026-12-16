@@ -20,7 +20,7 @@ class RestaurantBackButton extends StatelessWidget {
       child: AppIconButton(
         icon: Icons.arrow_back_rounded,
         tooltip: AppStrings.back,
-        color: AppColors.onHeader,
+        color: context.onHeaderColor,
         backgroundColor: context.headerColor,
         onPressed: () => goBackOrHome(context),
       ),

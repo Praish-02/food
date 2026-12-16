@@ -12,7 +12,7 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light, // white clock on the dark colour
+      value: context.headerOverlayStyle, // a clock that can be read on it
       child: Scaffold(
         backgroundColor: context.headerColor,
         body: Center(
@@ -23,13 +23,15 @@ class SplashScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.xxl),
               Text(
                 AppStrings.appName,
-                style: AppTextStyles.displaySmall(color: AppColors.onHeader),
+                style: AppTextStyles.displaySmall(color: context.onHeaderColor),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 AppStrings.appTagline,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.bodyLarge(color: AppColors.onHeaderMuted),
+                style: AppTextStyles.bodyLarge(
+                  color: context.onHeaderMutedColor,
+                ),
               ),
               const SizedBox(height: AppSpacing.huge),
               SizedBox(

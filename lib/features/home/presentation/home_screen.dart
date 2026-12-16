@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,8 +13,8 @@ import '../../cart/presentation/add_to_cart.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/data/home_data.dart';
 import '../../catalog/data/restaurant_query.dart';
-import 'widgets/category_chip.dart';
-import 'widgets/home_banner.dart';
+import '../../notifications/application/offers_providers.dart';
+import 'widgets/category_tile.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_skeleton.dart';
 import 'widgets/horizontal_row.dart';
@@ -27,6 +28,7 @@ class HomeScreen extends ConsumerWidget {
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
     // The address in the header: only when it couldn't be loaded before.
     if (ref.read(addressesProvider).hasError) ref.invalidate(addressesProvider);
+    ref.invalidate(offersProvider); // for the red dot on the bell
     try {
       ref.invalidate(homeProvider);
       await ref.read(homeProvider.future);
@@ -44,43 +46,53 @@ class HomeScreen extends ConsumerWidget {
     final data = home.valueOrNull;
 
     return Scaffold(
-      body: Column(
-        children: [
-          const HomeHeader(),
-          Expanded(
-            child: SafeArea(
-              top: false, // the header already keeps clear of the clock
-              child: RefreshIndicator(
-                onRefresh: () => _refresh(context, ref),
-                child: ListView(
-                  // Scrollable even when the content is short, so that pull to
-                  // refresh always works.
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: AppSpacing.paddingVerticalMd,
-                  children: [
-                    // Data first: during a refresh the old content stays
-                    // visible.
-                    if (data != null)
-                      _HomeContent(data: data)
-                    else if (home.isLoading)
-                      const HomeSkeleton()
-                    else
-                      ErrorState.from(
-                        home.error,
-                        onRetry: () => ref.invalidate(homeProvider),
-                      ),
-                    if (kDebugMode)
-                      TextButton.icon(
-                        onPressed: () => context.push(AppRoutes.devTheme),
-                        icon: const Icon(Icons.palette_outlined),
-                        label: const Text('Theme preview (debug only)'),
-                      ),
-                  ],
+      // The phone's clock in dark (at night light) letters, on the header.
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: context.headerOverlayStyle,
+        child: Column(
+          children: [
+            // Behind the clock: stays when the header scrolls away.
+            Container(
+              height: MediaQuery.paddingOf(context).top,
+              color: context.headerColor,
+            ),
+            Expanded(
+              child: SafeArea(
+                top: false, // the strip above keeps clear of the clock
+                child: RefreshIndicator(
+                  onRefresh: () => _refresh(context, ref),
+                  child: ListView(
+                    // Scrollable even when the content is short, so that pull
+                    // to refresh always works.
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    children: [
+                      const HomeHeader(),
+                      const SizedBox(height: AppSpacing.md),
+                      // Data first: during a refresh the old content stays
+                      // visible.
+                      if (data != null)
+                        _HomeContent(data: data)
+                      else if (home.isLoading)
+                        const HomeSkeleton()
+                      else
+                        ErrorState.from(
+                          home.error,
+                          onRetry: () => ref.invalidate(homeProvider),
+                        ),
+                      if (kDebugMode)
+                        TextButton.icon(
+                          onPressed: () => context.push(AppRoutes.devTheme),
+                          icon: const Icon(Icons.palette_outlined),
+                          label: const Text('Theme preview (debug only)'),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -113,18 +125,12 @@ class _HomeContent extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.lg,
       children: [
-        HomeBanner(onTap: () => openList(const RestaurantQuery())),
         if (data.categories.isNotEmpty)
           HorizontalRow(
             children: [
-              ChoiceChip(
-                label: const Text(AppStrings.all),
-                selected: true,
-                showCheckmark: false,
-                onSelected: (_) => openList(const RestaurantQuery()),
-              ),
+              CategoryTile.all(onTap: () => openList(const RestaurantQuery())),
               for (final category in data.categories)
-                CategoryChip(
+                CategoryTile(
                   category: category,
                   onTap: () =>
                       openList(RestaurantQuery(categorySlug: category.slug)),

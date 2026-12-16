@@ -13,6 +13,7 @@ import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/profile_setup_screen.dart';
 import '../features/cart/presentation/cart_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/notifications/presentation/offers_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
 import '../features/orders/presentation/checkout_screen.dart';
@@ -206,6 +207,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.about,
         builder: (_, _) => const AboutScreen(),
+      ),
+      // Not protected: guests get the offers too.
+      GoRoute(
+        path: AppRoutes.offers,
+        builder: (_, _) => const OffersScreen(),
       ),
       if (kDebugMode)
         GoRoute(

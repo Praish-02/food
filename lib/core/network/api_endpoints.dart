@@ -39,6 +39,9 @@ class ApiEndpoints {
   static const String devices = '/devices/';
   static const String removeDevice = '/devices/remove/';
 
+  /// The latest offers and news, for the bell on Home. Also for guests.
+  static const String offers = '/offers/';
+
   // ─── Feedback ───────────────────────────────────────────────────
   static const String feedback = '/feedback/';
 }

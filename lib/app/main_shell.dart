@@ -87,8 +87,8 @@ class _MainShellState extends ConsumerState<MainShell> {
                     icon: Badge(
                       isLabelVisible: cartCount > 0,
                       label: Text('$cartCount'),
-                      backgroundColor: AppColors.highlight,
-                      textColor: AppColors.onHighlight,
+                      backgroundColor: context.accentColor,
+                      textColor: context.onAccentColor,
                       child: const Icon(Icons.shopping_cart_outlined),
                     ),
                     label: AppStrings.cart,

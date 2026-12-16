@@ -37,8 +37,9 @@ class DeliverToButton extends ConsumerWidget {
               children: [
                 Text(
                   AppStrings.deliverTo,
-                  style:
-                      AppTextStyles.bodySmall(color: AppColors.onHeaderMuted),
+                  style: AppTextStyles.bodySmall(
+                    color: context.onHeaderMutedColor,
+                  ),
                 ),
                 Row(
                   children: [
@@ -47,13 +48,14 @@ class DeliverToButton extends ConsumerWidget {
                         text,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style:
-                            AppTextStyles.titleLarge(color: AppColors.onHeader),
+                        style: AppTextStyles.titleLarge(
+                          color: context.onHeaderColor,
+                        ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: AppColors.onHeader,
+                      color: context.onHeaderColor,
                     ),
                   ],
                 ),

@@ -8,11 +8,13 @@ import '../../app/routes.dart';
 import '../../core/core.dart';
 import '../auth/application/auth_controller.dart';
 import '../orders/application/order_providers.dart';
+import 'application/offers_providers.dart';
 import 'push_messages.dart';
 import 'push_registration.dart';
 
 /// Around the whole app: switches the notifications on after the login, and
-/// opens the order (or the restaurant of an offer) when the user taps one.
+/// opens the order (or the offer's restaurant, or else Offers & news) when the
+/// user taps one.
 class PushListener extends ConsumerStatefulWidget {
   const PushListener({super.key, required this.child});
 
@@ -57,11 +59,16 @@ class _PushListenerState extends ConsumerState<PushListener> {
   }
 
   /// While the app is open, Android doesn't show the notification. So the app
-  /// does it, and the order on the screen changes right away.
+  /// does it, and the order on the screen (or the bell's red dot) changes
+  /// right away.
   void _show(PushMessage message) {
     context.showSnackBar('${message.title}. ${message.body}');
     final orderId = message.orderId;
-    if (orderId != null) _refresh(orderId);
+    if (orderId != null) {
+      _refresh(orderId);
+    } else {
+      ref.invalidate(offersProvider);
+    }
   }
 
   void _refresh(int orderId) {
@@ -72,15 +79,18 @@ class _PushListenerState extends ConsumerState<PushListener> {
   void _open(PushMessage message) {
     if (!ref.read(authControllerProvider).isLoggedIn) return;
     final orderId = message.orderId;
-    if (orderId != null) _refresh(orderId);
+    if (orderId != null) {
+      _refresh(orderId);
+    } else {
+      ref.invalidate(offersProvider);
+    }
     final page = orderId != null
         ? AppRoutes.order(orderId)
         : switch (message.restaurantId) {
             final int id => AppRoutes.restaurant(id),
-            // A wish without a restaurant: the app opening is enough.
-            null => null,
+            // A wish or news without a restaurant.
+            null => AppRoutes.offers,
           };
-    if (page == null) return;
     // First the home screen, so that back goes there.
     ref.read(routerProvider)
       ..go(AppRoutes.home)

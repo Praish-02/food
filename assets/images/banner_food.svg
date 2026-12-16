@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 160" fill="none">
-  <circle cx="118" cy="84" r="98" fill="#9A3B1C"/>
-  <circle cx="126" cy="86" r="78" fill="#B4481F"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -14 196 196" fill="none">
+  <circle cx="118" cy="84" r="98" fill="#BE123C"/>
+  <circle cx="126" cy="86" r="78" fill="#E11D48"/>
   <!-- steam -->
   <path d="M62 36c-7-8 6-12 0-21M76 34c-7-8 6-13 0-23M128 40c-7-8 6-12 0-21" stroke="#F5E3CF" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
   <!-- bamboo steamer -->

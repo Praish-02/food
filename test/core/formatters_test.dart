@@ -9,6 +9,21 @@ void main() {
     expect(formatPrice(1200.05), '₹1200.05');
   });
 
+  test('formatSentAt: from just now to a date', () {
+    final now = DateTime(2026, 12, 17, 18, 30);
+    String sent(DateTime time) => formatSentAt(time, now: now);
+
+    expect(sent(now.subtract(const Duration(seconds: 30))), 'Just now');
+    // The phone's clock a little behind the server's.
+    expect(sent(now.add(const Duration(seconds: 20))), 'Just now');
+    expect(sent(now.subtract(const Duration(minutes: 5))), '5 min ago');
+    expect(sent(now.subtract(const Duration(hours: 3))), '3 h ago');
+    expect(sent(now.subtract(const Duration(hours: 23))), '23 h ago');
+    expect(sent(DateTime(2026, 12, 16, 9)), 'Yesterday');
+    expect(sent(DateTime(2026, 12, 15, 21)), '15 Dec');
+    expect(sent(DateTime(2025, 12, 31, 21)), '31 Dec 2025');
+  });
+
   test('formatDeliveryFee', () {
     expect(formatDeliveryFee(20), '₹20 delivery');
     expect(formatDeliveryFee(0), 'Free delivery');

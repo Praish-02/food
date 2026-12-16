@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The same as AppColors.accentLight. -->
-    <color name="notification">#D97706</color>
+    <color name="notification">#FF0342</color>
 </resources>

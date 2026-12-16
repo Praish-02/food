@@ -23,6 +23,7 @@ class AppTheme {
     final accentText =
         pick(AppColors.accentTextLight, AppColors.accentTextDark);
     final header = pick(AppColors.headerLight, AppColors.headerDark);
+    final onHeader = pick(AppColors.onHeaderLight, AppColors.onHeaderDark);
     final card = pick(AppColors.cardLight, AppColors.cardDark);
     final text = pick(AppColors.textPrimaryLight, AppColors.textPrimaryDark);
     final textSecondary =
@@ -59,20 +60,19 @@ class AppTheme {
         ThemeData(brightness: brightness).textTheme,
       ).apply(bodyColor: text, displayColor: text),
 
-      // ── App Bar ── dark in both modes, so the phone's clock is white
+      // ── App Bar ── the header's colour: blush pink, or charcoal at night
       appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: header,
-        foregroundColor: AppColors.onHeader,
+        foregroundColor: onHeader,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        titleTextStyle: AppTextStyles.headlineSmall(color: AppColors.onHeader),
-        iconTheme: const IconThemeData(
-          color: AppColors.onHeader,
-          size: AppSpacing.iconLg,
-        ),
+        // The phone's clock: dark on the pink, white on the charcoal.
+        systemOverlayStyle:
+            isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        titleTextStyle: AppTextStyles.headlineSmall(color: onHeader),
+        iconTheme: IconThemeData(color: onHeader, size: AppSpacing.iconLg),
       ),
 
       // ── Card ── a soft shadow in light mode, a thin line in dark mode
@@ -165,7 +165,7 @@ class AppTheme {
       // ── Bottom Navigation ──
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: card,
-        selectedItemColor: pick(text, accent),
+        selectedItemColor: pick(accentText, accent),
         unselectedItemColor: textSecondary,
         selectedLabelStyle: AppTextStyles.labelMedium(),
         unselectedLabelStyle: AppTextStyles.labelMedium(),
@@ -197,7 +197,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.darkGrey,
-        contentTextStyle: AppTextStyles.bodyMedium(color: AppColors.onHeader),
+        contentTextStyle: AppTextStyles.bodyMedium(color: AppColors.white),
         shape: RoundedRectangleBorder(borderRadius: AppSpacing.borderRadiusMd),
         behavior: SnackBarBehavior.floating,
       ),

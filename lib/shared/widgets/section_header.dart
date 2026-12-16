@@ -35,7 +35,10 @@ class SectionHeader extends StatelessWidget {
             TextButton.icon(
               onPressed: onAction,
               label: Text(actionText!),
-              icon: const Icon(Icons.chevron_right_rounded),
+              icon: const Icon(
+                Icons.arrow_forward_rounded,
+                size: AppSpacing.iconSm,
+              ),
               iconAlignment: IconAlignment.end,
             ),
         ],

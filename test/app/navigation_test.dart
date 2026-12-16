@@ -4,9 +4,8 @@ import 'package:food/core/core.dart';
 import 'package:food/features/auth/presentation/login_screen.dart';
 import 'package:food/features/catalog/data/restaurant_query.dart';
 import 'package:food/features/home/presentation/home_screen.dart';
-import 'package:food/features/home/presentation/widgets/category_chip.dart';
-import 'package:food/features/home/presentation/widgets/home_banner.dart';
-import 'package:food/features/home/presentation/widgets/home_header.dart';
+import 'package:food/features/home/presentation/widgets/category_tile.dart';
+import 'package:food/features/notifications/presentation/offers_screen.dart';
 import 'package:food/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:food/features/profile/presentation/profile_screen.dart';
 import 'package:food/features/restaurant/presentation/restaurant_detail_screen.dart';
@@ -135,21 +134,18 @@ void main() {
     Brightness brightness(WidgetTester tester) =>
         Theme.of(tester.element(find.byType(HomeScreen))).brightness;
 
-    testWidgets('the button switches, and the choice is saved',
+    testWidgets('the switch on the profile changes Home too, and is saved',
         (tester) async {
       final prefs = FakePrefs();
-      await tester.pumpApp(server, prefs: prefs);
+      await tester.pumpApp(server, loggedIn: true, prefs: prefs);
       expect(brightness(tester), Brightness.light);
 
+      await openTab(tester, AppStrings.profile);
       await tester.tap(find.byTooltip(AppStrings.useDarkMode));
       await tester.runFrames();
+      await openTab(tester, AppStrings.home);
       expect(brightness(tester), Brightness.dark);
       expect(prefs.themeMode, ThemeMode.dark);
-
-      await tester.tap(find.byTooltip(AppStrings.useLightMode));
-      await tester.runFrames();
-      expect(brightness(tester), Brightness.light);
-      expect(prefs.themeMode, ThemeMode.light);
     });
 
     testWidgets('the saved choice wins from the setting of the phone',
@@ -169,17 +165,13 @@ void main() {
   });
 
   group('from Home', () {
-    // The bottom bar also has a Cart and a Profile button.
-    Finder inHeader(Finder matching) =>
-        find.descendant(of: find.byType(HomeHeader), matching: matching);
-
     RestaurantQuery query(WidgetTester tester) => tester
         .widget<RestaurantListScreen>(find.byType(RestaurantListScreen))
         .query;
 
     testWidgets('a category opens the filtered list', (tester) async {
       await tester.pumpApp(server);
-      await tester.scrollAndTap(find.byType(CategoryChip));
+      await tester.scrollAndTap(find.widgetWithText(CategoryTile, 'Noodles'));
       expect(query(tester), const RestaurantQuery(categorySlug: 'noodles'));
 
       // Tapping the Search tab again clears the filter.
@@ -193,59 +185,21 @@ void main() {
       expect(query(tester), const RestaurantQuery(isFeatured: true));
     });
 
-    testWidgets('the banner and "All" open the whole list', (tester) async {
+    testWidgets('"All" opens the whole list', (tester) async {
       await tester.pumpApp(server);
-      await tester.scrollAndTap(find.byType(HomeBanner));
-      expect(query(tester), const RestaurantQuery());
-
-      await openTab(tester, AppStrings.home);
       await tester.scrollAndTap(find.text(AppStrings.all));
       expect(query(tester), const RestaurantQuery());
     });
 
-    testWidgets('the sort button opens the sorted list', (tester) async {
-      await tester.pumpApp(server);
-      await tester.tap(find.byTooltip(AppStrings.sort));
-      await tester.runFrames();
-      await tester.tap(find.text(AppStrings.sortDeliveryTime));
-      await tester.runFrames();
-      expect(
-        query(tester),
-        const RestaurantQuery(ordering: RestaurantOrdering.deliveryTime),
-      );
-    });
-
-    testWidgets('closing the sort sheet changes nothing', (tester) async {
-      await tester.pumpApp(server);
-      await tester.tap(find.byTooltip(AppStrings.sort));
-      await tester.runFrames();
-      await tester.pressBack();
-      expect(find.text(AppStrings.sortBy), findsNothing);
-      expect(find.byType(HomeScreen), findsOneWidget);
-    });
-
-    testWidgets('the cart button opens the cart', (tester) async {
-      await tester.pumpApp(server);
-      await tester.tap(inHeader(find.byTooltip(AppStrings.cart)));
-      await tester.runFrames();
-      expect(find.text(AppStrings.cartEmpty), findsOneWidget);
-    });
-
-    testWidgets('the profile button asks guests to log in', (tester) async {
-      await tester.pumpApp(server);
-      await tester.tap(inHeader(find.byTooltip(AppStrings.profile)));
-      await tester.runFrames();
-      expect(find.byType(LoginScreen), findsOneWidget);
-      await tester.pressBack();
-      expect(find.byType(HomeScreen), findsOneWidget);
-    });
-
-    testWidgets('the profile button shows the first letter of the name',
+    testWidgets('guests can open the bell too, and back returns',
         (tester) async {
-      await tester.pumpApp(server, loggedIn: true);
-      await tester.tap(inHeader(find.text('A')));
+      await tester.pumpApp(server);
+      await tester.tap(find.byTooltip(AppStrings.offersAndNews));
       await tester.runFrames();
-      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(find.byType(OffersScreen), findsOneWidget);
+      expect(find.byType(LoginScreen), findsNothing);
+      await tester.pressBack();
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('the search bar opens the Search tab', (tester) async {

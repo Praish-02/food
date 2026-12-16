@@ -112,11 +112,23 @@ class AppSpacing {
   static const double bannerHeight = 200.0;
 
   // ─── Home screen ───────────────────────────────────────────────
-  static const double bannerPictureWidth = 150.0;
-  static const double bannerSkeletonHeight = 150.0;
-  static const double dishCardWidth = 168.0;
-  static const double dishCardImageHeight = 110.0;
-  static const double dishCardSkeletonHeight = 250.0;
+  /// The food picture next to the big heading.
+  static const double homePictureSize = 150.0;
+
+  /// The part of that picture that takes room next to the heading. The rest
+  /// goes over the edge of the screen.
+  static const double homePictureRoom = 110.0;
+
+  /// The square picture of a category, and the room for its name below.
+  static const double categoryTileSize = 64.0;
+  static const double categoryTileWidth = 76.0;
+
+  static const double dishCardWidth = 220.0;
+  static const double dishCardImageHeight = 124.0;
+  static const double dishCardSkeletonHeight = 220.0;
+
+  // ─── Offers & news ─────────────────────────────────────────────
+  static const double offerSkeletonHeight = 120.0;
 
   // ─── Restaurant menu ───────────────────────────────────────────
   /// The picture on the right of a dish in the menu.

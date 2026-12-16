@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_spacing.dart';
@@ -33,6 +34,15 @@ extension ContextExtensions on BuildContext {
       isDark ? AppColors.textPrimaryDark : AppColors.accentTextLight;
   Color get headerColor =>
       isDark ? AppColors.headerDark : AppColors.headerLight;
+  Color get onHeaderColor =>
+      isDark ? AppColors.onHeaderDark : AppColors.onHeaderLight;
+  Color get onHeaderMutedColor =>
+      isDark ? AppColors.onHeaderMutedDark : AppColors.onHeaderMutedLight;
+
+  /// The phone's clock and battery on the header: dark on the light pink,
+  /// white on the dark charcoal.
+  SystemUiOverlayStyle get headerOverlayStyle =>
+      isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
   Color get tintColor => isDark ? AppColors.tintDark : AppColors.tintLight;
   Color get backgroundColor =>
       isDark ? AppColors.backgroundDark : AppColors.backgroundLight;

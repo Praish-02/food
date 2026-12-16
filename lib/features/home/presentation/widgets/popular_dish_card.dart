@@ -4,7 +4,8 @@ import '../../../../core/core.dart';
 import '../../../../shared/shared.dart';
 import '../../../catalog/data/menu_item.dart';
 
-/// Card for one dish. Tapping it opens its restaurant.
+/// Card for one dish: a big picture, the name and the restaurant, the price
+/// and a round +. Tapping the card opens its restaurant.
 class PopularDishCard extends StatelessWidget {
   const PopularDishCard({
     super.key,
@@ -34,12 +35,35 @@ class PopularDishCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppCachedImage(
-              imageUrl: item.image,
-              width: AppSpacing.dishCardWidth,
-              height: AppSpacing.dishCardImageHeight,
+            Stack(
+              children: [
+                AppCachedImage(
+                  imageUrl: item.image,
+                  width: AppSpacing.dishCardWidth,
+                  height: AppSpacing.dishCardImageHeight,
+                ),
+                if (item.isBestseller)
+                  const Positioned(
+                    top: AppSpacing.sm,
+                    left: AppSpacing.sm,
+                    child: AppTag.bestseller(),
+                  ),
+                Positioned(
+                  top: AppSpacing.sm,
+                  right: AppSpacing.sm,
+                  // A white box, so that the mark shows on every picture.
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.xs / 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: AppSpacing.borderRadiusXs,
+                    ),
+                    child: VegIndicator(isVeg: item.isVeg),
+                  ),
+                ),
+              ],
             ),
-            // Expanded + Spacer: the price and ADD are at the bottom of every
+            // Expanded + Spacer: the price and + are at the bottom of every
             // card, also next to a higher one.
             Expanded(
               child: Padding(
@@ -48,14 +72,6 @@ class PopularDishCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: AppSpacing.xs,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        if (item.isBestseller)
-                          const Flexible(child: AppTag.bestseller()),
-                        VegIndicator(isVeg: item.isVeg),
-                      ],
-                    ),
                     Text(
                       item.name,
                       maxLines: 1,
@@ -68,19 +84,10 @@ class PopularDishCard extends StatelessWidget {
                       dish.restaurantName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.labelMedium(
-                        color: context.accentTextColor,
+                      style: AppTextStyles.bodySmall(
+                        color: context.textSecondaryColor,
                       ),
                     ),
-                    if (item.description.isNotEmpty)
-                      Text(
-                        item.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall(
-                          color: context.textSecondaryColor,
-                        ),
-                      ),
                     const Spacer(),
                     SizedBox(
                       width: double.infinity,
@@ -96,12 +103,15 @@ class PopularDishCard extends StatelessWidget {
                               color: context.priceColor,
                             ),
                           ),
-                          QuantityButton(
-                            quantity: quantity,
-                            compact: true,
-                            onIncrement: onAdd,
-                            onDecrement: onRemove,
-                          ),
+                          if (quantity > 0)
+                            QuantityButton(
+                              quantity: quantity,
+                              compact: true,
+                              onIncrement: onAdd,
+                              onDecrement: onRemove,
+                            )
+                          else
+                            _AddButton(onPressed: onAdd),
                         ],
                       ),
                     ),
@@ -111,6 +121,31 @@ class PopularDishCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The round + that puts the first one in the cart.
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton.filled(
+      onPressed: onPressed,
+      tooltip: AppStrings.addToCart,
+      icon: const Icon(Icons.add_rounded, size: AppSpacing.iconMd),
+      style: IconButton.styleFrom(
+        backgroundColor: context.accentColor,
+        foregroundColor: context.onAccentColor,
+        // Small to see, but the place to tap is as big as usual.
+        fixedSize: const Size.square(AppSpacing.avatarSm),
+        minimumSize: const Size.square(AppSpacing.avatarSm),
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.padded,
       ),
     );
   }

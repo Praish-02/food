@@ -90,7 +90,7 @@ class LightDarkSwitch extends ConsumerWidget {
                       size: AppSpacing.iconSm,
                       color: isDark
                           ? AppColors.onAccentDark
-                          : AppColors.headerLight,
+                          : AppColors.accentLight,
                     ),
                   ),
                 ),

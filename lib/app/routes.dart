@@ -40,6 +40,9 @@ class AppRoutes {
   static const String feedback = '/feedback';
   static const String about = '/about';
 
+  /// The bell on Home.
+  static const String offers = '/offers';
+
   /// Debug builds only.
   static const String devTheme = '/dev/theme';
 

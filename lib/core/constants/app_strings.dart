@@ -61,14 +61,14 @@ class AppStrings {
   static const String hello = 'Hello';
   static const String guest = 'Guest';
   static const String homeHeading = 'What would you like to eat?';
-  static const String bannerSmall = 'TASTE THE EXTRAORDINARY!';
-  static const String bannerTitle = 'Asian & street food, delivered fast';
-  static const String orderNow = 'Order now';
+
+  /// The big heading on Home. The last word is in rose.
+  static const String homeTitle = 'Delicious Food, Delivered Fast';
   static const String all = 'All';
   static const String useLightMode = 'Switch to light mode';
   static const String useDarkMode = 'Switch to dark mode';
   static const String recommended = 'Recommended';
-  static const String popularDishes = 'Special for you';
+  static const String popularDishes = 'Popular items';
   static const String homeEmpty = 'Nothing here yet';
   static const String homeEmptySubtitle =
       'Restaurants will appear here soon. Pull down to check again.';
@@ -78,6 +78,18 @@ class AppStrings {
   static const String seeAll = 'See all';
   static const String deliveryTime = 'min';
   static const String freeDelivery = 'Free delivery';
+
+  // ─── Offers & news (the bell on Home) ──────────────────────────
+  static const String offersAndNews = 'Offers & news';
+  static const String newOffers = 'New offers';
+  static const String newOffer = 'New';
+  static const String noOffers = 'No offers yet';
+  static const String noOffersSubtitle =
+      'Offers, festival wishes and news will appear here.';
+  static const String justNow = 'Just now';
+  static const String yesterday = 'Yesterday';
+  static String minutesAgo(int minutes) => '$minutes min ago';
+  static String hoursAgo(int hours) => '$hours h ago';
 
   // ─── Restaurant / Menu ──────────────────────────────────────────
   static const String menu = 'Menu';

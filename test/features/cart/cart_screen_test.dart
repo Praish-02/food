@@ -84,13 +84,13 @@ void main() {
       null;
 
   group('adding', () {
-    testWidgets('on Home: ADD, then + and -', (tester) async {
+    testWidgets('on Home: the round +, then + and -', (tester) async {
       await tester.pumpApp(server);
       expect(inBar(find.text(AppStrings.viewCart)), findsNothing);
 
-      await tester.scrollAndTap(find.text(AppStrings.addToCart));
+      await tester.scrollAndTap(find.byTooltip(AppStrings.addToCart));
       expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.text(AppStrings.addToCart), findsNothing);
+      expect(find.byTooltip(AppStrings.addToCart), findsNothing);
       expect(inBar(find.text('1 item • ₹180')), findsOneWidget);
 
       await tester.scrollAndTap(find.byTooltip(AppStrings.addOne));
@@ -98,7 +98,7 @@ void main() {
 
       await tester.scrollAndTap(find.byTooltip(AppStrings.removeOne));
       await tester.scrollAndTap(find.byTooltip(AppStrings.removeOne));
-      expect(find.text(AppStrings.addToCart), findsOneWidget);
+      expect(find.byTooltip(AppStrings.addToCart), findsOneWidget);
       expect(inBar(find.text(AppStrings.viewCart)), findsNothing);
     });
 
@@ -120,7 +120,7 @@ void main() {
     testWidgets('the cart is still there after a restart', (tester) async {
       final prefs = FakePrefs();
       await tester.pumpApp(server, prefs: prefs);
-      await tester.scrollAndTap(find.text(AppStrings.addToCart));
+      await tester.scrollAndTap(find.byTooltip(AppStrings.addToCart));
 
       await tester.pumpWidget(const SizedBox()); // closes the app
       await tester.pumpApp(server, prefs: prefs);

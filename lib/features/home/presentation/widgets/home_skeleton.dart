@@ -15,11 +15,10 @@ class HomeSkeleton extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.lg,
         children: [
-          _wide(height: AppSpacing.bannerSkeletonHeight),
           _row(
             count: 5,
-            width: AppSpacing.avatarXl,
-            height: AppSpacing.chipHeight,
+            width: AppSpacing.categoryTileSize,
+            height: AppSpacing.categoryTileSize,
           ),
           _title,
           _row(
@@ -60,7 +59,7 @@ class HomeSkeleton extends StatelessWidget {
             ShimmerBox(
               width: width,
               height: height,
-              borderRadius: AppSpacing.radiusSm,
+              borderRadius: AppSpacing.radiusLg,
             ),
         ],
       );

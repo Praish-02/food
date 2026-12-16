@@ -4,8 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food/core/core.dart';
-import 'package:food/features/home/presentation/widgets/category_chip.dart';
-import 'package:food/features/home/presentation/widgets/home_banner.dart';
+import 'package:food/features/home/presentation/widgets/category_tile.dart';
+import 'package:food/features/home/presentation/widgets/home_header.dart';
 import 'package:food/features/home/presentation/widgets/home_skeleton.dart';
 import 'package:food/shared/shared.dart';
 
@@ -25,8 +25,8 @@ void main() {
         'popular_dishes': popularDishes,
       };
 
-  // The name is also on the recommended card, so look at the chip.
-  final noodles = find.widgetWithText(CategoryChip, 'Noodles');
+  // The name is also on the recommended card, so look at the tile.
+  final noodles = find.widgetWithText(CategoryTile, 'Noodles');
 
   final fullHome = home(
     categories: [categoryJson()],
@@ -43,7 +43,21 @@ void main() {
     answer.complete(FakeServer.json(fullHome));
     await tester.runFrames();
     expect(find.byType(HomeSkeleton), findsNothing);
-    expect(find.byType(HomeBanner), findsOneWidget);
+    expect(noodles, findsOneWidget);
+  });
+
+  testWidgets('the header: the heading, the search bar and the bell',
+      (tester) async {
+    await tester.pumpApp(FakeServer((_) => FakeServer.json(fullHome)));
+    expect(find.text(AppStrings.homeTitle, findRichText: true), findsOneWidget);
+    expect(find.text(AppStrings.searchHint), findsOneWidget);
+    expect(find.byTooltip(AppStrings.offersAndNews), findsOneWidget);
+    // "All" first, then the categories.
+    expect(find.byType(CategoryTile), findsNWidgets(2));
+    expect(
+      tester.getCenter(find.text(AppStrings.all)).dx,
+      lessThan(tester.getCenter(noodles).dx),
+    );
   });
 
   testWidgets('data: shows all three sections', (tester) async {
@@ -111,7 +125,7 @@ void main() {
         (_) => FakeServer.json({'detail': 'Server problem'}, status: 500);
 
     await tester.fling(
-      find.byType(HomeBanner),
+      find.byType(HomeHeader),
       const Offset(0, 400),
       1000,
     );
@@ -121,7 +135,7 @@ void main() {
     expect(find.text('Server problem'), findsOneWidget); // in the snackbar
   });
 
-  testWidgets('ADD is at the same height on every dish card',
+  testWidgets('+ is at the same height on every dish card',
       (tester) async {
     await tester.pumpApp(
       FakeServer(
@@ -130,15 +144,16 @@ void main() {
             popularDishes: [
               {
                 ...popularDishJson(),
-                'description': 'Two lines of text about this dish. ' * 3,
+                'name': 'A dish with a name that is far too long ' * 2,
               },
-              {...popularDishJson(), 'description': ''},
+              {...popularDishJson(), 'is_bestseller': false},
             ],
           ),
         ),
       ),
     );
-    final add = find.text(AppStrings.addToCart);
+    final add = find.byTooltip(AppStrings.addToCart);
+    expect(add, findsNWidgets(2));
     expect(
       tester.getCenter(add.first).dy,
       tester.getCenter(add.last).dy,
