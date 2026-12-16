@@ -34,6 +34,8 @@ dependencies:
 
   # Images
   cached_network_image: ^3.4.1
+  # How long pictures stay on the phone (see app_cached_image.dart)
+  flutter_cache_manager: ^3.4.8
 
   # Location
   geolocator: ^13.0.2
@@ -49,6 +51,9 @@ dependencies:
   flutter_svg: ^2.0.17
   gap: ^3.0.1
   intl: ^0.19.0
+
+  # The app's version, on the About page and with feedback
+  package_info_plus: ^9.0.1
 
 dev_dependencies:
   flutter_test:

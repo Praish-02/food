@@ -67,6 +67,14 @@ class AuthRepository {
         return AppUser.fromJson(res.data!);
       });
 
+  /// Deletes the account at Django (also its addresses and phones), then
+  /// forgets the tokens. Throws [ApiException], e.g. while an order is still
+  /// open: then nothing is deleted.
+  Future<void> deleteAccount() async {
+    await guardRequest(() => _dio.delete<dynamic>(ApiEndpoints.userMe));
+    await _storage.clear();
+  }
+
   /// Asks Django to block the refresh token, then forgets both tokens.
   /// The local logout always happens, even when the phone is offline.
   Future<void> logout() async {

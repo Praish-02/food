@@ -8,6 +8,7 @@ export 'widgets/app_cached_image.dart';
 export 'widgets/app_dialog.dart';
 export 'widgets/app_header.dart';
 export 'widgets/app_icon_button.dart';
+export 'widgets/app_logo.dart';
 export 'widgets/app_tag.dart';
 export 'widgets/app_text_field.dart';
 export 'widgets/bill_row.dart';

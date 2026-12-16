@@ -7,13 +7,15 @@ import '../../../core/core.dart';
 import '../../../shared/shared.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/data/app_user.dart';
-import '../../notifications/push_registration.dart';
+import 'widgets/light_dark_switch.dart';
+import 'widgets/settings_rows.dart';
 
 /// The logged-in user's profile. Protected: guests are sent to login first.
 ///
-/// Who they are in a card at the top, then cards of rows with a line between
-/// them: their details, their orders and addresses, and Logout. Little room
-/// around the cards, so that they are almost as wide as the screen.
+/// Who they are in a card at the top, with the light/dark switch, then cards
+/// of rows with a line between them: their orders and addresses, More
+/// (account, settings, feedback, about), and Logout. Little room around the
+/// cards, so that they are almost as wide as the screen.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -35,8 +37,6 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authControllerProvider).user;
-    final offersOn = ref.watch(offersEnabledProvider);
-    final offers = ref.read(offersEnabledProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.profile)),
@@ -52,32 +52,16 @@ class ProfileScreen extends ConsumerWidget {
               children: [
                 _UserCard(user: user),
                 const SizedBox(height: AppSpacing.lg),
-                const _SectionLabel(AppStrings.accountSection),
-                _RowsCard(
+                const SettingsSectionLabel(AppStrings.activitySection),
+                SettingsCard(
                   rows: [
-                    _Row(
-                      icon: Icons.email_outlined,
-                      title: AppStrings.email,
-                      subtitle: user.email ?? AppStrings.noEmail,
-                    ),
-                    _Row(
-                      icon: Icons.badge_outlined,
-                      title: AppStrings.role,
-                      subtitle: _capitalized(user.role),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                const _SectionLabel(AppStrings.activitySection),
-                _RowsCard(
-                  rows: [
-                    _Row(
+                    SettingsRow(
                       icon: Icons.receipt_long_outlined,
                       title: AppStrings.myOrders,
                       subtitle: AppStrings.myOrdersSubtitle,
                       onTap: () => context.push(AppRoutes.orders),
                     ),
-                    _Row(
+                    SettingsRow(
                       icon: Icons.location_on_outlined,
                       title: AppStrings.savedAddresses,
                       subtitle: AppStrings.savedAddressesSubtitle,
@@ -86,30 +70,43 @@ class ProfileScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                const _SectionLabel(AppStrings.notificationsSection),
-                _RowsCard(
+                const SettingsSectionLabel(AppStrings.moreSection),
+                SettingsCard(
                   rows: [
-                    _Row(
-                      icon: Icons.campaign_outlined,
-                      title: AppStrings.offersSetting,
-                      subtitle: AppStrings.offersSettingSubtitle,
-                      onTap: () => offers.choose(!offersOn),
-                      trailing: Switch(
-                        value: offersOn,
-                        onChanged: offers.choose,
-                      ),
+                    SettingsRow(
+                      icon: Icons.person_outline_rounded,
+                      title: AppStrings.account,
+                      subtitle: AppStrings.accountSubtitle,
+                      onTap: () => context.push(AppRoutes.account),
+                    ),
+                    SettingsRow(
+                      icon: Icons.settings_outlined,
+                      title: AppStrings.settings,
+                      subtitle: AppStrings.settingsSubtitle,
+                      onTap: () => context.push(AppRoutes.settings),
+                    ),
+                    SettingsRow(
+                      icon: Icons.rate_review_outlined,
+                      title: AppStrings.sendFeedback,
+                      subtitle: AppStrings.sendFeedbackSubtitle,
+                      onTap: () => context.push(AppRoutes.feedback),
+                    ),
+                    SettingsRow(
+                      icon: Icons.info_outline_rounded,
+                      title: AppStrings.about,
+                      subtitle: AppStrings.aboutSubtitle,
+                      onTap: () => context.push(AppRoutes.about),
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                _RowsCard(
+                SettingsCard(
                   rows: [
-                    _Row(
+                    SettingsRow(
                       icon: Icons.logout_rounded,
                       title: AppStrings.logout,
-                      color: context.isDark
-                          ? AppColors.errorTextDark
-                          : AppColors.error,
+                      color: context.dangerColor,
+                      arrow: false, // asks first, opens no page
                       onTap: () => _confirmLogout(context, ref),
                     ),
                   ],
@@ -118,13 +115,10 @@ class ProfileScreen extends ConsumerWidget {
             ),
     );
   }
-
-  /// "customer" → "Customer".
-  static String _capitalized(String text) =>
-      text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 }
 
-/// The user's first letter, name and phone number, on a warm glow.
+/// The user's first letter, name and phone number on a warm glow, a link to
+/// change them, and the light/dark switch at the right.
 class _UserCard extends StatelessWidget {
   const _UserCard({required this.user});
 
@@ -147,20 +141,7 @@ class _UserCard extends StatelessWidget {
           child: Row(
             spacing: AppSpacing.lg,
             children: [
-              Container(
-                width: AppSpacing.avatarLg,
-                height: AppSpacing.avatarLg,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  gradient: AppColors.accentGradient,
-                  shape: BoxShape.circle,
-                  boxShadow: AppShadows.onPicture,
-                ),
-                child: Text(
-                  user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
-                  style: AppTextStyles.headlineMedium(color: AppColors.white),
-                ),
-              ),
+              UserAvatar(name: user.name, size: AppSpacing.avatarLg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,9 +161,11 @@ class _UserCard extends StatelessWidget {
                         color: context.textSecondaryColor,
                       ),
                     ),
+                    const _EditProfileLink(),
                   ],
                 ),
               ),
+              const LightDarkSwitch(),
             ],
           ),
         ),
@@ -191,52 +174,35 @@ class _UserCard extends StatelessWidget {
   }
 }
 
-/// A small heading above a card, e.g. "ACCOUNT".
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
-
-  final String text;
+/// "Edit Profile ▸" in the accent colour, below the phone number.
+class _EditProfileLink extends StatelessWidget {
+  const _EditProfileLink();
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(
-        left: AppSpacing.sm,
-        bottom: AppSpacing.sm,
-      ),
-      child: Text(
-        text.toUpperCase(),
-        style: AppTextStyles.labelMedium(color: context.textSecondaryColor),
-      ),
-    );
-  }
-}
+    final color = context.accentTextColor;
 
-/// Rows in a card, with a line between them.
-class _RowsCard extends StatelessWidget {
-  const _RowsCard({required this.rows});
-
-  final List<_Row> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    return ShadowCard(
-      // So that a tap ripples on top of the card's colour, not behind it.
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
+    return InkWell(
+      onTap: () => context.push(AppRoutes.editProfile),
+      borderRadius: AppSpacing.borderRadiusSm,
+      child: Padding(
+        // A bigger place to tap, without moving the text much.
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (index, row) in rows.indexed) ...[
-              // From where the text starts, as in most lists.
-              if (index > 0)
-                const Divider(
-                  height: 1,
-                  indent:
-                      AppSpacing.lg + AppSpacing.listIconBox + AppSpacing.md,
-                  endIndent: AppSpacing.lg,
-                ),
-              row,
-            ],
+            // Flexible: on two lines when there is little room.
+            Flexible(
+              child: Text(
+                AppStrings.editProfile,
+                style: AppTextStyles.labelLarge(color: color),
+              ),
+            ),
+            Icon(
+              Icons.arrow_right_rounded,
+              size: AppSpacing.iconMd,
+              color: color,
+            ),
           ],
         ),
       ),
@@ -244,69 +210,35 @@ class _RowsCard extends StatelessWidget {
   }
 }
 
-/// One row: an icon in a tinted square, a title, and maybe a line below it.
-/// With [onTap] it can be pressed, and has an arrow unless it has a [color].
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.icon,
-    required this.title,
-    this.subtitle,
-    this.onTap,
-    this.color,
-    this.trailing,
-  });
+/// The user's first letter in a warm circle. A person when there is no name.
+class UserAvatar extends StatelessWidget {
+  const UserAvatar({super.key, required this.name, required this.size});
 
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final VoidCallback? onTap;
-
-  /// At the right instead of the arrow, such as a switch.
-  final Widget? trailing;
-
-  /// For the icon and title instead of the normal ones, e.g. red for Logout.
-  final Color? color;
+  final String name;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = color ?? context.accentTextColor;
-    final subtitle = this.subtitle;
+    final letter = name.trim().characters.firstOrNull?.toUpperCase();
 
-    return ListTile(
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.xs,
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: AppColors.accentGradient,
+        shape: BoxShape.circle,
+        boxShadow: AppShadows.onPicture,
       ),
-      horizontalTitleGap: AppSpacing.md,
-      leading: Container(
-        width: AppSpacing.listIconBox,
-        height: AppSpacing.listIconBox,
-        decoration: BoxDecoration(
-          color: color?.withAlpha(30) ?? context.tintColor,
-          borderRadius: AppSpacing.borderRadiusMd,
-        ),
-        child: Icon(icon, size: AppSpacing.iconMd, color: iconColor),
-      ),
-      title: Text(
-        title,
-        style: AppTextStyles.titleSmall(
-          color: color ?? context.textPrimaryColor,
-        ),
-      ),
-      subtitle: subtitle == null
-          ? null
+      child: letter == null
+          ? Icon(Icons.person_rounded, size: size / 2, color: AppColors.white)
           : Text(
-              subtitle,
-              style: AppTextStyles.bodySmall(color: context.textSecondaryColor),
+              letter,
+              // 20 in the 64 big circle on the profile, and as much bigger
+              // in a bigger one.
+              style: AppTextStyles.headlineMedium(color: AppColors.white)
+                  .copyWith(fontSize: size * 20 / 64),
             ),
-      trailing: trailing ??
-          (onTap != null && color == null
-              ? Icon(
-                  Icons.chevron_right_rounded,
-                  color: context.textSecondaryColor,
-                )
-              : null),
     );
   }
 }

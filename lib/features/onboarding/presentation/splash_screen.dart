@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/core.dart';
+import '../../../shared/shared.dart';
 
 /// Shown while the app checks for saved tokens. The router moves on by
 /// itself (home, login or onboarding) as soon as the check is done.
@@ -18,19 +19,7 @@ class SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: context.accentColor,
-                  borderRadius: AppSpacing.borderRadiusXxl,
-                ),
-                child: Icon(
-                  Icons.delivery_dining_rounded,
-                  size: AppSpacing.iconGiant,
-                  color: context.onAccentColor,
-                ),
-              ),
+              const AppLogo(),
               const SizedBox(height: AppSpacing.xxl),
               Text(
                 AppStrings.appName,

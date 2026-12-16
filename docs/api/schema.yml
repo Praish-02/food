@@ -434,6 +434,42 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/feedback/:
+    post:
+      operationId: api_v1_feedback_create
+      description: Send feedback about the app. Admins read it in the admin panel
+        under Feedback.
+      tags:
+      - Feedback
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Feedback'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Feedback'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Feedback'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/home/:
     get:
       operationId: api_v1_home_retrieve
@@ -1221,6 +1257,32 @@ components:
           type: integer
       required:
       - detail
+    Feedback:
+      type: object
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          title: About
+        stars:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+          description: 1 to 5, optional.
+        message:
+          type: string
+          maxLength: 1000
+          minLength: 10
+        app_version:
+          type: string
+          maxLength: 20
+        platform:
+          type: string
+          maxLength: 20
+      required:
+      - kind
+      - message
     Home:
       type: object
       properties:
@@ -1243,6 +1305,18 @@ components:
       - categories
       - popular_dishes
       - recommended
+    KindEnum:
+      enum:
+      - suggestion
+      - problem
+      - compliment
+      - other
+      type: string
+      description: |-
+        * `suggestion` - Suggestion
+        * `problem` - Problem
+        * `compliment` - Compliment
+        * `other` - Other
     LabelEnum:
       enum:
       - home

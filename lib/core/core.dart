@@ -2,6 +2,7 @@
 library;
 
 export 'config/app_config.dart';
+export 'config/app_version.dart';
 export 'constants/app_assets.dart';
 export 'constants/app_colors.dart';
 export 'constants/app_spacing.dart';

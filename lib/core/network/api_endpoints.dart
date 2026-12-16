@@ -38,4 +38,7 @@ class ApiEndpoints {
   // ─── Notifications ──────────────────────────────────────────────
   static const String devices = '/devices/';
   static const String removeDevice = '/devices/remove/';
+
+  // ─── Feedback ───────────────────────────────────────────────────
+  static const String feedback = '/feedback/';
 }

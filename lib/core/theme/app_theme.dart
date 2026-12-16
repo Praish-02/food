@@ -132,6 +132,9 @@ class AppTheme {
         hintStyle: AppTextStyles.bodyMedium(color: textSecondary),
         border: fieldBorder(border),
         enabledBorder: fieldBorder(border),
+        // A locked field, like the phone number on Edit Profile: the same
+        // frame, not a darker one.
+        disabledBorder: fieldBorder(border),
         focusedBorder: fieldBorder(accent, 1.5),
         errorBorder: fieldBorder(AppColors.error, 1.5),
         focusedErrorBorder: fieldBorder(AppColors.error, 1.5),

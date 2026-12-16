@@ -39,14 +39,21 @@ class PushRegistration {
 
   /// Before the logout, so that the next user of this phone doesn't get them.
   Future<void> remove() async {
+    final token = _token;
+    forget();
+    if (token == null) return;
+    await _post(ApiEndpoints.removeDevice, {'token': token});
+  }
+
+  /// Stops listening and leaves the offers, without telling Django. For a
+  /// deleted account, which Django already forgot with its phones.
+  void forget() {
     unawaited(_newTokens?.cancel());
     _newTokens = null;
-    final token = _token;
-    if (token == null) return;
+    if (_token == null) return;
     _token = null;
     // Not waited for: the logout shouldn't wait for Firebase.
     unawaited(_messages.unsubscribe(offersTopic));
-    await _post(ApiEndpoints.removeDevice, {'token': token});
   }
 
   /// The switch on the profile page. Remembered for the next login.

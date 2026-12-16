@@ -211,19 +211,92 @@ class AppStrings {
   static const String logout = 'Logout';
   static const String logoutConfirmTitle = 'Logout?';
   static const String logoutConfirmMessage = 'Are you sure you want to logout?';
-  static const String noEmail = 'No email added';
-  static const String email = 'Email';
-  static const String role = 'Role';
-  static const String accountSection = 'Account';
   static const String activitySection = 'Orders & addresses';
   static const String myOrdersSubtitle = 'Follow an order, or see past ones';
   static const String savedAddressesSubtitle = 'Where we bring your food';
-  static const String notificationsSection = 'Notifications';
-  static const String offersSetting = 'Offers and festival wishes';
-  static const String offersSettingSubtitle = 'Order updates always come';
+  static const String moreSection = 'More';
+  static const String account = 'Account';
+  static const String accountSubtitle = 'Edit your profile, or delete the account';
+  static const String settings = 'Settings';
+  static const String settingsSubtitle = 'Notifications';
+  static const String sendFeedback = 'Send Feedback';
+  static const String sendFeedbackSubtitle = 'Tell us what to make better';
+  static const String about = 'About';
+  static const String aboutSubtitle = 'Version and licences';
+  static const String darkMode = 'Dark mode';
   static const String profileNotLoaded = "Couldn't load your profile";
   static const String confirm = 'Confirm';
   static const String cancel = 'Cancel';
+
+  // ─── Edit profile ───────────────────────────────────────────────
+  static const String nameLabel = 'Name';
+  static const String mobileLabel = 'Mobile number';
+  static const String emailLabel = 'Email (optional)';
+  static const String emailFieldHint = 'you@example.com';
+  static const String phoneLocked =
+      "This is the number you log in with, so it can't be changed here.";
+  static const String clear = 'Clear';
+  static const String updateProfile = 'Update Profile';
+  static const String profileUpdated = 'Profile updated';
+  static const String discardTitle = 'Discard changes?';
+  static const String discardMessage = "Your changes aren't saved yet.";
+  static const String discard = 'Discard';
+  static const String keepEditing = 'Keep editing';
+
+  // ─── Delete account ─────────────────────────────────────────────
+  static const String deleteAccount = 'Delete Account';
+  static const String deleteAccountTitle = 'Delete your account?';
+  static const String deleteAccountIntro =
+      "This can't be undone. When you delete your account:";
+  static const List<String> deleteAccountPoints = [
+    "You're logged out on every phone.",
+    'Your saved addresses are deleted.',
+    'Your name, email and phone number are removed.',
+    'Your past orders stay in our records, without your name, address or '
+        'phone number.',
+    'You can sign up again later with the same number, as a new account.',
+  ];
+  static const String deleteAccountOpenOrder =
+      'Is an order on its way? Then wait until it is delivered or cancelled.';
+  static const String deleteMyAccount = 'Delete My Account';
+  static const String deleteConfirmMessage =
+      "Everything on this page happens right away. It can't be undone.";
+  static const String accountDeleted = 'Your account is deleted.';
+
+  // ─── Settings ───────────────────────────────────────────────────
+  static const String notificationSettings = 'Notification Settings';
+  static const String notificationSettingsSubtitle =
+      'Order updates, offers and wishes';
+  static const String orderUpdatesSetting = 'Order updates';
+  static const String orderUpdatesSettingSubtitle =
+      'Always on, so you know where your food is';
+  static const String offersSetting = 'Offers and festival wishes';
+  static const String offersSettingSubtitle =
+      'Discounts, new restaurants and festival wishes';
+
+  // ─── Feedback ───────────────────────────────────────────────────
+  static const String feedbackKindTitle = 'What is it about?';
+  static const String feedbackSuggestion = 'Suggestion';
+  static const String feedbackProblem = 'Problem';
+  static const String feedbackCompliment = 'Compliment';
+  static const String feedbackOther = 'Other';
+  static const String feedbackKindRequired = 'Choose what it is about';
+  static const String feedbackStarsTitle = 'How do you like the app?';
+  static const String optional = 'optional';
+  static const String feedbackMessageTitle = 'Your message';
+  static const String feedbackMessageHint =
+      'What do you like, what went wrong, or what should we add?';
+  static const String feedbackTooShort = 'Please write at least 10 characters.';
+  static const String send = 'Send';
+  static const String feedbackThanks = 'Thanks! We read every message.';
+
+  /// For the stars: "4 out of 5".
+  static String starsOutOfFive(int stars) => '$stars out of 5';
+
+  // ─── About ──────────────────────────────────────────────────────
+  static String version(String version) => 'Version $version';
+  static const String licences = 'Open-source licences';
+  static const String licencesSubtitle = 'The free software this app is built with';
 
   // ─── Addresses ──────────────────────────────────────────────────
   static const String addressHome = 'Home';

@@ -18,7 +18,14 @@ import '../features/onboarding/presentation/splash_screen.dart';
 import '../features/orders/presentation/checkout_screen.dart';
 import '../features/orders/presentation/order_list_screen.dart';
 import '../features/orders/presentation/order_screen.dart';
+import '../features/feedback/presentation/feedback_screen.dart';
+import '../features/profile/presentation/about_screen.dart';
+import '../features/profile/presentation/account_screen.dart';
+import '../features/profile/presentation/delete_account_screen.dart';
+import '../features/profile/presentation/edit_profile_screen.dart';
+import '../features/profile/presentation/notification_settings_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/profile/presentation/settings_screen.dart';
 import '../features/restaurant/presentation/restaurant_detail_screen.dart';
 import '../features/restaurant/presentation/restaurant_list_screen.dart';
 import 'main_shell.dart';
@@ -44,12 +51,26 @@ const _protectedRoutes = {
   AppRoutes.checkout: AppRoutes.cart,
   AppRoutes.orders: AppRoutes.profile,
   AppRoutes.orderPattern: AppRoutes.profile,
+  AppRoutes.account: AppRoutes.profile,
+  AppRoutes.editProfile: AppRoutes.profile,
+  AppRoutes.deleteAccount: AppRoutes.profile,
+  AppRoutes.settings: AppRoutes.profile,
+  AppRoutes.notificationSettings: AppRoutes.profile,
+  AppRoutes.feedback: AppRoutes.profile,
 };
 
 final routerProvider = Provider<GoRouter>((ref) {
-  // Re-runs the redirect below whenever the login state changes.
+  // Re-runs the redirect below whenever the login state changes: logged in
+  // or out, or the profile still to fill in. Not for a new name or email:
+  // that moves nobody, and re-running would bring back the Edit Profile page
+  // while it closes.
   final auth = ValueNotifier<AuthState>(ref.read(authControllerProvider));
-  ref.listen(authControllerProvider, (_, next) => auth.value = next);
+  ref.listen(authControllerProvider, (previous, next) {
+    if (previous?.status != next.status ||
+        previous?.needsProfile != next.needsProfile) {
+      auth.value = next;
+    }
+  });
   final prefs = ref.read(appPrefsProvider);
 
   final router = GoRouter(
@@ -156,6 +177,35 @@ final routerProvider = Provider<GoRouter>((ref) {
           orderId: int.tryParse(state.pathParameters['id']!) ?? 0,
           justPlaced: state.uri.queryParameters['placed'] == 'true',
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.account,
+        builder: (_, _) => const AccountScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (_, _) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.deleteAccount,
+        builder: (_, _) => const DeleteAccountScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (_, _) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notificationSettings,
+        builder: (_, _) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.feedback,
+        builder: (_, _) => const FeedbackScreen(),
+      ),
+      // Not protected: nothing personal on it.
+      GoRoute(
+        path: AppRoutes.about,
+        builder: (_, _) => const AboutScreen(),
       ),
       if (kDebugMode)
         GoRoute(

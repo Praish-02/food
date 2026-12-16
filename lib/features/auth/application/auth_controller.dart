@@ -96,6 +96,14 @@ class AuthController extends Notifier<AuthState> {
     state = AuthState.loggedIn(await _repo.getMe());
   }
 
+  /// For good. Throws [ApiException], e.g. while an order is still open.
+  Future<void> deleteAccount() async {
+    await _repo.deleteAccount();
+    // Django already forgot this phone: only the offers have to stop.
+    ref.read(pushRegistrationProvider).forget();
+    state = const AuthState.loggedOut();
+  }
+
   Future<void> logout() async {
     // First, because Django only does this for somebody who is logged in.
     await ref.read(pushRegistrationProvider).remove();

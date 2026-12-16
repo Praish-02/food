@@ -20,6 +20,7 @@ class PrimaryButton extends StatelessWidget {
     this.height,
     this.fontSize,
     this.borderRadius,
+    this.color,
   });
 
   final String text;
@@ -33,11 +34,17 @@ class PrimaryButton extends StatelessWidget {
   final double? fontSize;
   final double? borderRadius;
 
+  /// Instead of the accent, with white letters, e.g. red for Delete.
+  /// Not for [useGradient].
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final effectiveHeight = height ?? AppSpacing.buttonHeight;
     final effectiveRadius = borderRadius ?? AppSpacing.radiusMd;
     final enabled = isEnabled && !isLoading && onPressed != null;
+    final background = color ?? context.accentColor;
+    final foreground = color == null ? context.onAccentColor : AppColors.white;
 
     if (useGradient) {
       return _GradientButton(
@@ -59,30 +66,33 @@ class PrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: enabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: context.accentColor,
-          foregroundColor: context.onAccentColor,
-          disabledBackgroundColor: context.accentColor.withAlpha(100),
-          disabledForegroundColor: context.onAccentColor.withAlpha(150),
+          backgroundColor: background,
+          foregroundColor: foreground,
+          disabledBackgroundColor: background.withAlpha(100),
+          disabledForegroundColor: foreground.withAlpha(150),
           elevation: enabled ? 2 : 0,
-          shadowColor: context.accentColor.withAlpha(80),
+          shadowColor: background.withAlpha(80),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(effectiveRadius),
           ),
         ),
         // FittedBox: smaller instead of cut off when there is no room.
-        child: FittedBox(fit: BoxFit.scaleDown, child: _buildChild(context)),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: _buildChild(foreground),
+        ),
       ),
     );
   }
 
-  Widget _buildChild(BuildContext context) {
+  Widget _buildChild(Color foreground) {
     if (isLoading) {
       return SizedBox(
         width: 22,
         height: 22,
         child: CircularProgressIndicator(
           strokeWidth: 2.5,
-          color: context.onAccentColor,
+          color: foreground,
         ),
       );
     }

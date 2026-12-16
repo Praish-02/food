@@ -31,6 +31,15 @@ class AppRoutes {
   /// Pattern for the router. To open an order use [order].
   static const String orderPattern = '/orders/:id';
 
+  // From the profile's More card.
+  static const String account = '/account';
+  static const String editProfile = '/account/edit';
+  static const String deleteAccount = '/account/delete';
+  static const String settings = '/settings';
+  static const String notificationSettings = '/settings/notifications';
+  static const String feedback = '/feedback';
+  static const String about = '/about';
+
   /// Debug builds only.
   static const String devTheme = '/dev/theme';
 

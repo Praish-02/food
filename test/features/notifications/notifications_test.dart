@@ -155,10 +155,10 @@ void main() {
 
     push.tapOffer();
     await tester.runFrames();
-    expect(find.text(AppStrings.offersSetting), findsOneWidget); // still here
+    expect(find.text(AppStrings.sendFeedback), findsOneWidget); // still here
   });
 
-  testWidgets('offers can be switched off on the profile page',
+  testWidgets('offers can be switched off in the notification settings',
       (tester) async {
     final push = FakePushMessages();
     final prefs = FakePrefs();
@@ -167,15 +167,43 @@ void main() {
 
     await tester.tap(find.text(AppStrings.profile));
     await tester.runFrames();
-    await tester.scrollAndTap(find.text(AppStrings.offersSetting));
+    await tester.scrollAndTap(find.text(AppStrings.settings));
+    await tester.scrollAndTap(find.text(AppStrings.notificationSettings));
+    await tester.tap(find.text(AppStrings.offersSetting));
     await tester.runFrames();
     expect(push.topics, isEmpty);
     expect(prefs.offersEnabled, isFalse);
 
-    await tester.tap(find.byType(Switch));
+    final offersSwitch = find.descendant(
+      of: find.widgetWithText(ListTile, AppStrings.offersSetting),
+      matching: find.byType(Switch),
+    );
+    await tester.tap(offersSwitch);
     await tester.runFrames();
     expect(push.topics, {offersTopic});
     expect(prefs.offersEnabled, isTrue);
+  });
+
+  testWidgets('order updates can not be switched off', (tester) async {
+    await tester.pumpApp(server, loggedIn: true, push: FakePushMessages());
+    await tester.tap(find.text(AppStrings.profile));
+    await tester.runFrames();
+    await tester.scrollAndTap(find.text(AppStrings.settings));
+    await tester.scrollAndTap(find.text(AppStrings.notificationSettings));
+
+    final orderRow = find.widgetWithText(ListTile, AppStrings.orderUpdatesSetting);
+    expect(
+      find.descendant(of: orderRow, matching: find.byType(Switch)),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: orderRow,
+        matching: find.byIcon(Icons.lock_outline_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(AppStrings.orderUpdatesSettingSubtitle), findsOneWidget);
   });
 
   testWidgets('My Orders shows the new status right away', (tester) async {

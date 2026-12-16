@@ -42,8 +42,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     final email = _emailCtrl.text.trim();
     setState(() {
       _nameError = name.length < 2 ? AppStrings.nameRequired : null;
-      _emailError = email.isNotEmpty &&
-              !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)
+      _emailError = email.isNotEmpty && !isValidEmail(email)
           ? AppStrings.invalidEmail
           : null;
     });

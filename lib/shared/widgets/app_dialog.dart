@@ -8,6 +8,7 @@ import 'primary_button.dart';
 import 'secondary_button.dart';
 
 /// Standard confirmation dialog used for "Replace cart?", "Logout?", etc.
+/// With [confirmColor], the icon and the confirm button have that colour.
 Future<bool?> showAppDialog({
   required BuildContext context,
   required String title,
@@ -117,6 +118,7 @@ class _AppDialog extends StatelessWidget {
                     text: confirmText,
                     onPressed: () => Navigator.of(context).pop(true),
                     height: AppSpacing.buttonHeightSm,
+                    color: confirmColor,
                   ),
                 ),
               ],
