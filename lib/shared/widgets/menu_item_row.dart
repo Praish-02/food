@@ -160,7 +160,10 @@ class MenuItemRow extends StatelessWidget {
   }
 
   Widget _picture(BuildContext context) {
-    final picture = AppCachedImage(imageUrl: imageUrl);
+    final picture = AppCachedImage(
+      imageUrl: imageUrl,
+      width: AppSpacing.menuRowPictureWidth,
+    );
 
     // Only positioned children: the picture takes the height of the text
     // next to it, and doesn't decide it.
