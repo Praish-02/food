@@ -8,6 +8,7 @@ import 'package:food/core/core.dart';
 import 'package:food/features/home/presentation/home_screen.dart';
 import 'package:food/features/restaurant/presentation/restaurant_detail_screen.dart';
 import 'package:food/features/restaurant/presentation/widgets/closed_banner.dart';
+import 'package:food/features/restaurant/presentation/widgets/restaurant_app_bar.dart';
 import 'package:food/features/restaurant/presentation/widgets/restaurant_detail_skeleton.dart';
 import 'package:food/features/restaurant/presentation/widgets/restaurant_info.dart';
 import 'package:food/shared/shared.dart';
@@ -48,6 +49,10 @@ void main() {
   }
 
   Finder dish(String name) => find.widgetWithText(MenuItemRow, name);
+  Finder greyCover() => find.descendant(
+        of: find.byType(RestaurantAppBar),
+        matching: find.byType(ColorFiltered),
+      );
   Finder onDish(String name, Finder finder) =>
       find.descendant(of: dish(name), matching: finder);
 
@@ -276,6 +281,31 @@ void main() {
       expect(canAdd(tester, 'Chilli Chicken Bowl'), isFalse);
       // Closed is not the same as sold out.
       expect(find.text(AppStrings.soldOut), findsNothing);
+      expect(greyCover(), findsOneWidget);
+    });
+
+    testWidgets('the tags from the admin panel: on the cover and a dish',
+        (tester) async {
+      onRestaurant = () => FakeServer.json({
+            ...restaurantDetailJson(
+              menu: [
+                {
+                  ...menuItemJson(id: 1, name: 'Momos'),
+                  'tag': "Chef's special",
+                },
+                menuItemJson(id: 2, name: 'Spring Roll'),
+              ],
+            ),
+            'tag': 'Free delivery',
+          });
+      await open(tester);
+      expect(find.widgetWithText(PhotoRibbon, 'Free delivery'), findsOneWidget);
+      expect(
+        onDish('Momos', find.widgetWithText(PhotoTagLabel, "Chef's special")),
+        findsOneWidget,
+      );
+      expect(onDish('Spring Roll', find.byType(PhotoTagLabel)), findsNothing);
+      expect(greyCover(), findsNothing); // open: in colour
     });
 
     testWidgets('"Veg only" hides the rest and sends nothing',

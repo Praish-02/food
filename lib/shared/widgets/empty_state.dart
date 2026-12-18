@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
-import '../../core/extensions/context_extensions.dart';
-import '../../core/theme/app_text_styles.dart';
+import 'secondary_button.dart';
+import 'state_illustration.dart';
 
 /// Empty state widget — shown when a list or page has no data.
 /// Displays an icon or image, title, subtitle, and an optional action button.
@@ -31,7 +30,11 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // The halo is a little bigger than the old circle was.
+    final illustration = StateIllustration(
+      icon: icon ?? Icons.inbox_outlined,
+      size: iconSize * 1.4,
+    );
 
     return Center(
       child: Padding(
@@ -39,73 +42,29 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Icon or image
-            if (imagePath != null) ...[
+            if (imagePath != null)
               Image.asset(
                 imagePath!,
                 width: iconSize * 1.5,
                 height: iconSize * 1.5,
                 fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => _defaultIcon(context),
-              ),
-            ] else ...[
-              _defaultIcon(context),
-            ],
-
+                errorBuilder: (_, _, _) => illustration,
+              )
+            else
+              illustration,
             SizedBox(height: compact ? AppSpacing.lg : AppSpacing.xxl),
-
-            // Title
-            Text(
-              title,
-              style: AppTextStyles.headlineSmall(
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : AppColors.textPrimaryLight,
-              ),
-              textAlign: TextAlign.center,
-            ),
-
-            if (subtitle != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                subtitle!,
-                style: AppTextStyles.bodyMedium(
-                  color: isDark
-                      ? AppColors.textSecondaryDark
-                      : AppColors.textSecondaryLight,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-
+            StateText(title: title, subtitle: subtitle),
             if (actionText != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.xxl),
-              TextButton(
+              SecondaryButton(
+                text: actionText!,
                 onPressed: onAction,
-                child: Text(
-                  actionText!,
-                  style: AppTextStyles.labelLarge(color: context.accentTextColor),
-                ),
+                width: 220,
+                height: AppSpacing.buttonHeightSm + AppSpacing.sm,
               ),
             ],
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _defaultIcon(BuildContext context) {
-    return Container(
-      width: iconSize,
-      height: iconSize,
-      decoration: BoxDecoration(
-        color: context.accentColor.withAlpha(30),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        icon ?? Icons.inbox_outlined,
-        size: iconSize * 0.5,
-        color: context.accentColor,
       ),
     );
   }

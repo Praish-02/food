@@ -12,6 +12,7 @@ class MenuItem {
     this.isVeg = false,
     this.isBestseller = false,
     this.isAvailable = true,
+    this.tag,
   });
 
   factory MenuItem.fromJson(Map<String, dynamic> json) => MenuItem(
@@ -25,6 +26,7 @@ class MenuItem {
         isVeg: json['is_veg'] as bool? ?? false,
         isBestseller: json['is_bestseller'] as bool? ?? false,
         isAvailable: json['is_available'] as bool? ?? true,
+        tag: json['tag'] as String?,
       );
 
   final int id;
@@ -45,6 +47,10 @@ class MenuItem {
   /// False = sold out. The dish is still shown, but can't be added.
   final bool isAvailable;
 
+  /// A short line for the photo from the admin panel, e.g. "Chef's special".
+  /// Null = none.
+  final String? tag;
+
   /// For a dish in the cart that is no longer on the menu.
   MenuItem asSoldOut() =>
       MenuItem.fromJson({...toJson(), 'is_available': false});
@@ -60,6 +66,7 @@ class MenuItem {
         'is_veg': isVeg,
         'is_bestseller': isBestseller,
         'is_available': isAvailable,
+        'tag': tag,
       };
 }
 

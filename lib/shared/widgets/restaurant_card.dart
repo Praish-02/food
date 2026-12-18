@@ -7,10 +7,13 @@ import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'app_cached_image.dart';
 import 'app_tag.dart';
+import 'greyscale.dart';
+import 'photo_ribbon.dart';
 import 'pressable_card.dart';
 import 'rating_label.dart';
 
-/// Wide restaurant card for vertical lists.
+/// Wide restaurant card for vertical lists. The photo of a closed restaurant
+/// is black and white.
 class RestaurantCard extends StatelessWidget {
   const RestaurantCard({
     super.key,
@@ -23,7 +26,7 @@ class RestaurantCard extends StatelessWidget {
     this.priceForTwo,
     this.isOpen = true,
     this.isVeg = false,
-    this.offerText,
+    this.tag,
     this.onTap,
   });
 
@@ -42,7 +45,9 @@ class RestaurantCard extends StatelessWidget {
 
   /// True for a restaurant that is completely vegetarian.
   final bool isVeg;
-  final String? offerText;
+
+  /// The photo tag from the admin panel, e.g. "Free delivery", or null.
+  final String? tag;
   final VoidCallback? onTap;
 
   @override
@@ -114,10 +119,13 @@ class RestaurantCard extends StatelessWidget {
   Widget _picture() {
     return Stack(
       children: [
-        AppCachedImage(
-          imageUrl: imageUrl,
-          width: double.infinity,
-          height: AppSpacing.cardImageHeight,
+        Greyscale(
+          enabled: !isOpen,
+          child: AppCachedImage(
+            imageUrl: imageUrl,
+            width: double.infinity,
+            height: AppSpacing.cardImageHeight,
+          ),
         ),
         Positioned(
           left: AppSpacing.sm,
@@ -138,15 +146,12 @@ class RestaurantCard extends StatelessWidget {
             ],
           ),
         ),
-        if (offerText != null)
+        if (tag != null)
           Positioned(
-            left: AppSpacing.sm,
-            bottom: AppSpacing.sm,
-            child: AppTag(
-              label: offerText!,
-              color: AppColors.highlight,
-              textColor: AppColors.onHighlight,
-            ),
+            left: 0,
+            right: AppSpacing.xxxl,
+            bottom: AppSpacing.md,
+            child: PhotoRibbon(text: tag!),
           ),
       ],
     );

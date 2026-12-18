@@ -79,6 +79,10 @@ class AppStrings {
   static const String deliveryTime = 'min';
   static const String freeDelivery = 'Free delivery';
 
+  static const String offersForYou = 'Offers for you';
+  static String bannerPosition(int number, int count) =>
+      'Banner $number of $count';
+
   // ─── Offers & news (the bell on Home) ──────────────────────────
   static const String offersAndNews = 'Offers & news';
   static const String newOffers = 'New offers';
@@ -357,6 +361,16 @@ class AppStrings {
   static const String loading = 'Loading...';
   static const String retry = 'Retry';
   static const String somethingWentWrong = 'Something went wrong';
+  static const String connectionProblem = 'Connection problem';
+  static const String serverUnavailableTitle = 'Server not available';
+
+  /// For a 502, 503 or 504: the server is down or still waking up. The code
+  /// stays in the text, so that a real problem can be reported.
+  static String serverUnavailable(int status) =>
+      'The server is not answering right now. It may be starting up, so try '
+      'again in a minute. (Error $status)';
+  static String serverError(int status) =>
+      'Something went wrong on the server. (Error $status)';
   static const String noInternet = 'No internet connection';
   static const String noInternetSubtitle =
       'Please check your connection and try again';

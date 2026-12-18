@@ -72,6 +72,7 @@ class RestaurantResults extends ConsumerWidget {
             deliveryFee: formatDeliveryFee(restaurant.deliveryFee),
             isOpen: restaurant.isOpen,
             isVeg: restaurant.isPureVeg,
+            tag: restaurant.tag,
             onTap: () => onOpen(restaurant),
           );
         },

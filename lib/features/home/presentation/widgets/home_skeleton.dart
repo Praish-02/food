@@ -21,11 +21,8 @@ class HomeSkeleton extends StatelessWidget {
             height: AppSpacing.categoryTileSize,
           ),
           _title,
-          _row(
-            count: 3,
-            width: AppSpacing.dishCardWidth,
-            height: AppSpacing.dishCardSkeletonHeight,
-          ),
+          _wide(height: AppSpacing.dishCardSkeletonHeight),
+          _wide(height: AppSpacing.dishCardSkeletonHeight),
           _title,
           _wide(height: AppSpacing.thumbnailLg),
         ],
@@ -35,7 +32,7 @@ class HomeSkeleton extends StatelessWidget {
 
   static const _title = Padding(
     padding: AppSpacing.paddingHorizontalLg,
-    child: ShimmerBox(width: AppSpacing.dishCardWidth, height: AppSpacing.xl),
+    child: ShimmerBox(width: 180, height: AppSpacing.xl),
   );
 
   Widget _wide({required double height}) => Padding(

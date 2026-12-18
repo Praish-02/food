@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/network/api_exception.dart';
-import '../../core/theme/app_text_styles.dart';
 import 'primary_button.dart';
+import 'state_illustration.dart';
 
 /// Error state widget — shown on API errors, no internet, timeouts, etc.
-/// Displays an icon, title, subtitle, and a retry button.
+/// A picture, a title that says what kind of problem it is, the message
+/// itself (with the error code when there is one) and a Retry button.
 class ErrorState extends StatelessWidget {
   const ErrorState({
     super.key,
@@ -61,21 +61,34 @@ class ErrorState extends StatelessWidget {
 
   /// For anything a provider can fail with. An [ApiException] already has a
   /// friendly message; other errors are bugs, so their text isn't shown.
+  /// The title says whose problem it is: the connection, or the server.
   factory ErrorState.from(Object? error, {VoidCallback? onRetry}) {
     final apiError = error is ApiException ? error : null;
+    final (title, icon) = switch (apiError) {
+      ApiException(isNetworkError: true) => (
+          AppStrings.connectionProblem,
+          Icons.wifi_off_rounded,
+        ),
+      ApiException(isServerError: true) => (
+          AppStrings.serverUnavailableTitle,
+          Icons.cloud_off_rounded,
+        ),
+      _ => (AppStrings.somethingWentWrong, Icons.error_outline_rounded),
+    };
     return ErrorState(
-      title: AppStrings.somethingWentWrong,
+      title: title,
       subtitle: apiError?.message,
-      icon: apiError != null && apiError.isNetworkError
-          ? Icons.wifi_off_rounded
-          : Icons.error_outline_rounded,
+      icon: icon,
       onRetry: onRetry,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final illustration = StateIllustration(
+      icon: icon ?? Icons.error_outline_rounded,
+      size: compact ? 88 : 112,
+    );
 
     return Center(
       child: Padding(
@@ -83,72 +96,33 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Icon or image
-            if (imagePath != null) ...[
+            if (imagePath != null)
               Image.asset(
                 imagePath!,
                 width: 120,
                 height: 120,
                 fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => _defaultIcon(),
-              ),
-            ] else ...[
-              _defaultIcon(),
-            ],
-
+                errorBuilder: (_, _, _) => illustration,
+              )
+            else
+              illustration,
             const SizedBox(height: AppSpacing.xxl),
-
-            // Title
-            Text(
-              title ?? AppStrings.somethingWentWrong,
-              style: AppTextStyles.headlineSmall(
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : AppColors.textPrimaryLight,
-              ),
-              textAlign: TextAlign.center,
+            StateText(
+              title: title ?? AppStrings.somethingWentWrong,
+              subtitle: subtitle,
             ),
-
-            if (subtitle != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                subtitle!,
-                style: AppTextStyles.bodyMedium(
-                  color: isDark
-                      ? AppColors.textSecondaryDark
-                      : AppColors.textSecondaryLight,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-
             if (onRetry != null) ...[
               const SizedBox(height: AppSpacing.xxl),
               PrimaryButton(
                 text: retryText ?? AppStrings.retry,
+                icon: Icons.refresh_rounded,
                 onPressed: onRetry,
-                width: 160,
-                height: AppSpacing.buttonHeightSm,
+                width: 180,
+                height: AppSpacing.buttonHeightSm + AppSpacing.sm,
               ),
             ],
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _defaultIcon() {
-    return Container(
-      width: 80,
-      height: 80,
-      decoration: BoxDecoration(
-        color: AppColors.error.withAlpha(20),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        icon ?? Icons.error_outline_rounded,
-        size: 40,
-        color: AppColors.error.withAlpha(180),
       ),
     );
   }

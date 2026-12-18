@@ -3,10 +3,14 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/extensions/context_extensions.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_text_styles.dart';
+import 'press_scale.dart';
 
-/// Primary CTA button — used for "Send OTP", "Place Order", etc.
-/// Supports loading state, disabled state, icon prefix, and gradient option.
+/// Primary CTA button — used for "Send OTP", "Place Order", "Retry", etc.
+/// Rose, with a soft shadow in its own colour, and it shrinks a little while
+/// pressed. Disabled: grey. Loading: keeps its colour and shows a spinner.
+/// Also an icon in front, and a gradient option.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -45,6 +49,9 @@ class PrimaryButton extends StatelessWidget {
     final enabled = isEnabled && !isLoading && onPressed != null;
     final background = color ?? context.accentColor;
     final foreground = color == null ? context.onAccentColor : AppColors.white;
+    // Busy is not the same as off: while loading it keeps its colour.
+    final offBackground = isLoading ? background : context.disabledColor;
+    final offForeground = isLoading ? foreground : context.onDisabledColor;
 
     if (useGradient) {
       return _GradientButton(
@@ -60,26 +67,33 @@ class PrimaryButton extends StatelessWidget {
       );
     }
 
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: effectiveHeight,
-      child: ElevatedButton(
-        onPressed: enabled ? onPressed : null,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: background,
-          foregroundColor: foreground,
-          disabledBackgroundColor: background.withAlpha(100),
-          disabledForegroundColor: foreground.withAlpha(150),
-          elevation: enabled ? 2 : 0,
-          shadowColor: background.withAlpha(80),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(effectiveRadius),
-          ),
+    return PressScale(
+      enabled: enabled,
+      child: Container(
+        width: width ?? double.infinity,
+        height: effectiveHeight,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(effectiveRadius),
+          boxShadow: enabled ? AppShadows.button(background) : null,
         ),
-        // FittedBox: smaller instead of cut off when there is no room.
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: _buildChild(foreground),
+        child: ElevatedButton(
+          onPressed: enabled ? onPressed : null,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: background,
+            foregroundColor: foreground,
+            disabledBackgroundColor: offBackground,
+            disabledForegroundColor: offForeground,
+            elevation: 0, // the shadow above, in the button's own colour
+            shadowColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(effectiveRadius),
+            ),
+          ),
+          // FittedBox: smaller instead of cut off when there is no room.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: _buildChild(enabled ? foreground : offForeground),
+          ),
         ),
       ),
     );
@@ -141,22 +155,21 @@ class _GradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return PressScale(
+      enabled: enabled,
+      child: _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     return Container(
       width: width ?? double.infinity,
       height: height,
       decoration: BoxDecoration(
-        gradient: enabled ? AppColors.accentGradient : null,
-        color: enabled ? null : context.accentColor.withAlpha(100),
+        gradient: enabled || isLoading ? AppColors.accentGradient : null,
+        color: enabled || isLoading ? null : context.disabledColor,
         borderRadius: BorderRadius.circular(borderRadius),
-        boxShadow: enabled
-            ? [
-                BoxShadow(
-                  color: context.accentColor.withAlpha(60),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null,
+        boxShadow: enabled ? AppShadows.button(context.accentColor) : null,
       ),
       child: Material(
         color: Colors.transparent,

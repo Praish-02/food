@@ -25,6 +25,7 @@ class AppTheme {
     final header = pick(AppColors.headerLight, AppColors.headerDark);
     final onHeader = pick(AppColors.onHeaderLight, AppColors.onHeaderDark);
     final card = pick(AppColors.cardLight, AppColors.cardDark);
+    final surface = pick(AppColors.surfaceLight, AppColors.surfaceDark);
     final text = pick(AppColors.textPrimaryLight, AppColors.textPrimaryDark);
     final textSecondary =
         pick(AppColors.textSecondaryLight, AppColors.textSecondaryDark);
@@ -75,9 +76,11 @@ class AppTheme {
         iconTheme: IconThemeData(color: onHeader, size: AppSpacing.iconLg),
       ),
 
-      // ── Card ── a soft shadow in light mode, a thin line in dark mode
+      // ── Card ── a thin line in dark mode. The shadow is drawn by the
+      // widgets (PressableCard, ShadowCard): soft rose by day, see
+      // app_shadows.dart. Material's own shadow is grey.
       cardTheme: CardThemeData(
-        elevation: isDark ? 0 : AppSpacing.elevationSm,
+        elevation: 0,
         shadowColor: AppColors.shadow,
         surfaceTintColor: Colors.transparent,
         color: card,
@@ -89,12 +92,26 @@ class AppTheme {
       ),
 
       // ── Buttons ──
+      // PrimaryButton and SecondaryButton add a shadow and a press
+      // animation; these are for Flutter's own buttons, e.g. in dialogs.
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: accent,
           foregroundColor: onAccent,
+          disabledBackgroundColor:
+              pick(AppColors.disabledLight, AppColors.disabledDark),
+          disabledForegroundColor:
+              pick(AppColors.onDisabledLight, AppColors.onDisabledDark),
           elevation: 0,
           minimumSize: buttonSize,
+          shape: buttonShape,
+          textStyle: AppTextStyles.button(),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: onAccent,
           shape: buttonShape,
           textStyle: AppTextStyles.button(),
         ),
@@ -102,6 +119,8 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: accentText,
+          disabledForegroundColor:
+              pick(AppColors.onDisabledLight, AppColors.onDisabledDark),
           minimumSize: buttonSize,
           side: BorderSide(color: accent, width: 1.5),
           shape: buttonShape,
@@ -122,9 +141,10 @@ class AppTheme {
       ),
 
       // ── Text fields ──
+      // White by day; at night a step above the cards they are on.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: card,
+        fillColor: surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
@@ -145,7 +165,7 @@ class AppTheme {
 
       // ── Chips ── an active chip is filled with the accent
       chipTheme: ChipThemeData(
-        backgroundColor: pick(AppColors.tintLight, AppColors.cardDark),
+        backgroundColor: pick(AppColors.tintLight, AppColors.surfaceDark),
         selectedColor: accent,
         side: BorderSide(color: border),
         shape: RoundedRectangleBorder(borderRadius: AppSpacing.borderRadiusSm),
@@ -162,15 +182,17 @@ class AppTheme {
         ),
       ),
 
-      // ── Bottom Navigation ──
+      // ── Bottom Navigation ── the line and shadow above it are drawn in
+      // main_shell.dart
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: card,
         selectedItemColor: pick(accentText, accent),
         unselectedItemColor: textSecondary,
-        selectedLabelStyle: AppTextStyles.labelMedium(),
+        selectedLabelStyle: AppTextStyles.labelMedium()
+            .copyWith(fontWeight: FontWeight.w600),
         unselectedLabelStyle: AppTextStyles.labelMedium(),
         type: BottomNavigationBarType.fixed,
-        elevation: AppSpacing.elevationLg,
+        elevation: 0,
         showUnselectedLabels: true,
       ),
 
@@ -192,13 +214,26 @@ class AppTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: card,
-        shape: RoundedRectangleBorder(borderRadius: AppSpacing.borderRadiusLg),
+        surfaceTintColor: Colors.transparent,
+        // At night a soft rose glow, like the cards.
+        shadowColor: isDark ? accent.withAlpha(110) : null,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppSpacing.borderRadiusXl,
+          side: isDark ? BorderSide(color: border) : BorderSide.none,
+        ),
         titleTextStyle: AppTextStyles.headlineSmall(color: text),
+        contentTextStyle: AppTextStyles.bodyMedium(color: textSecondary),
       ),
+      // Near black by day; at night a raised charcoal, so it stands out
+      // from the page without a white flash.
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.darkGrey,
+        backgroundColor: pick(AppColors.textPrimaryLight, AppColors.surfaceDark),
         contentTextStyle: AppTextStyles.bodyMedium(color: AppColors.white),
-        shape: RoundedRectangleBorder(borderRadius: AppSpacing.borderRadiusMd),
+        actionTextColor: pick(AppColors.accentDark, AppColors.accentTextDark),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppSpacing.borderRadiusMd,
+          side: isDark ? BorderSide(color: border) : BorderSide.none,
+        ),
         behavior: SnackBarBehavior.floating,
       ),
 

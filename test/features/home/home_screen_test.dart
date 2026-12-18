@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,8 @@ import 'package:food/core/core.dart';
 import 'package:food/features/home/presentation/widgets/category_tile.dart';
 import 'package:food/features/home/presentation/widgets/home_header.dart';
 import 'package:food/features/home/presentation/widgets/home_skeleton.dart';
+import 'package:food/features/home/presentation/widgets/popular_dish_card.dart';
+import 'package:food/features/home/presentation/widgets/recommended_card.dart';
 import 'package:food/shared/shared.dart';
 
 import '../../helpers/fake_server.dart';
@@ -118,6 +121,34 @@ void main() {
     expect(noodles, findsOneWidget);
   });
 
+  testWidgets("the host's Bad Gateway page: the server isn't answering",
+      (tester) async {
+    await tester.pumpApp(
+      FakeServer(
+        (_) => ResponseBody.fromString(
+          '<html><body>Bad Gateway</body></html>',
+          502,
+          headers: {
+            Headers.contentTypeHeader: ['text/html'],
+          },
+        ),
+      ),
+    );
+    expect(find.text(AppStrings.serverUnavailableTitle), findsOneWidget);
+    expect(find.text(AppStrings.serverUnavailable(502)), findsOneWidget);
+    expect(find.textContaining('Bad Gateway'), findsNothing);
+    expect(find.text(AppStrings.retry), findsOneWidget);
+  });
+
+  testWidgets('no internet: a connection problem', (tester) async {
+    await tester.pumpApp(
+      FakeServer((_) => throw const SocketException('offline')),
+    );
+    expect(find.text(AppStrings.connectionProblem), findsOneWidget);
+    expect(find.textContaining('internet'), findsOneWidget);
+    expect(find.text(AppStrings.somethingWentWrong), findsNothing);
+  });
+
   testWidgets('a failed pull to refresh keeps the content', (tester) async {
     final server = FakeServer((_) => FakeServer.json(fullHome));
     await tester.pumpApp(server);
@@ -135,7 +166,7 @@ void main() {
     expect(find.text('Server problem'), findsOneWidget); // in the snackbar
   });
 
-  testWidgets('+ is at the same height on every dish card',
+  testWidgets('popular dishes: as wide as the page, one below the other',
       (tester) async {
     await tester.pumpApp(
       FakeServer(
@@ -145,19 +176,67 @@ void main() {
               {
                 ...popularDishJson(),
                 'name': 'A dish with a name that is far too long ' * 2,
+                'tag': 'Free delivery',
               },
-              {...popularDishJson(), 'is_bestseller': false},
+              {...popularDishJson(), 'id': 12, 'is_bestseller': false},
             ],
           ),
         ),
       ),
     );
-    final add = find.byTooltip(AppStrings.addToCart);
-    expect(add, findsNWidgets(2));
+    final cards = find.byType(PopularDishCard);
+    expect(cards, findsNWidgets(2));
+    expect(find.byTooltip(AppStrings.addToCart), findsNWidgets(2));
+    // The same margins as the restaurant cards.
+    expect(tester.getSize(cards.first).width, 412 - 2 * AppSpacing.cardMargin);
     expect(
-      tester.getCenter(add.first).dy,
-      tester.getCenter(add.last).dy,
+      tester.getTopLeft(cards.last).dy,
+      greaterThan(tester.getBottomLeft(cards.first).dy),
     );
+    // The tag from the admin panel, on the photo of the first one only.
+    expect(
+      find.descendant(
+        of: cards.first,
+        matching: find.widgetWithText(PhotoRibbon, 'Free delivery'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: cards.last, matching: find.byType(PhotoRibbon)),
+      findsNothing,
+    );
+  });
+
+  testWidgets('recommended: the tag as a label, closed is black and white',
+      (tester) async {
+    await tester.pumpApp(
+      FakeServer(
+        (_) => FakeServer.json(
+          home(
+            recommended: [
+              {...restaurantJson(coverImage: null), 'tag': '20% off'},
+              restaurantJson(
+                id: 4,
+                name: 'Pizza Point',
+                coverImage: null,
+                isOpen: false,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    Finder onCard(String name, Finder finder) => find.descendant(
+          of: find.widgetWithText(RecommendedCard, name),
+          matching: finder,
+        );
+    expect(
+      onCard('Wok Express', find.widgetWithText(PhotoTagLabel, '20% off')),
+      findsOneWidget,
+    );
+    expect(onCard('Wok Express', find.byType(ColorFiltered)), findsNothing);
+    expect(onCard('Pizza Point', find.byType(ColorFiltered)), findsOneWidget);
+    expect(onCard('Pizza Point', find.byType(PhotoTagLabel)), findsNothing);
   });
 
   // An overflow makes a test fail, so these only need to build the screen.
@@ -173,8 +252,15 @@ void main() {
           (_) => FakeServer.json(
             home(
               categories: [categoryJson(name: 'South Indian Breakfast')],
-              recommended: [restaurantJson(name: longName, coverImage: null)],
-              popularDishes: [popularDishJson()],
+              recommended: [
+                {
+                  ...restaurantJson(name: longName, coverImage: null),
+                  'tag': 'Free delivery above ₹199',
+                },
+              ],
+              popularDishes: [
+                {...popularDishJson(), 'tag': 'Free delivery above ₹199'},
+              ],
             ),
           ),
         ),

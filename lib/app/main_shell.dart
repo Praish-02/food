@@ -67,43 +67,65 @@ class _MainShellState extends ConsumerState<MainShell> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (tab == _homeTab || tab == _searchTab) const ViewCartBar(),
-            _LineAboveTab(
-              index: shell.currentIndex,
-              tabCount: 4,
-              child: BottomNavigationBar(
-                currentIndex: shell.currentIndex,
-                onTap: _openTab,
-                items: [
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.home_outlined),
-                    activeIcon: Icon(Icons.home_rounded),
-                    label: AppStrings.home,
-                  ),
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.search_rounded),
-                    label: AppStrings.search,
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Badge(
-                      isLabelVisible: cartCount > 0,
-                      label: Text('$cartCount'),
-                      backgroundColor: context.accentColor,
-                      textColor: context.onAccentColor,
-                      child: const Icon(Icons.shopping_cart_outlined),
+            _BarSurface(
+              child: _LineAboveTab(
+                index: shell.currentIndex,
+                tabCount: 4,
+                child: BottomNavigationBar(
+                  currentIndex: shell.currentIndex,
+                  onTap: _openTab,
+                  items: [
+                    const BottomNavigationBarItem(
+                      icon: Icon(Icons.home_outlined),
+                      activeIcon: Icon(Icons.home_rounded),
+                      label: AppStrings.home,
                     ),
-                    label: AppStrings.cart,
-                  ),
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.person_outline_rounded),
-                    activeIcon: Icon(Icons.person_rounded),
-                    label: AppStrings.profile,
-                  ),
-                ],
+                    const BottomNavigationBarItem(
+                      icon: Icon(Icons.search_rounded),
+                      label: AppStrings.search,
+                    ),
+                    BottomNavigationBarItem(
+                      icon: Badge(
+                        isLabelVisible: cartCount > 0,
+                        label: Text('$cartCount'),
+                        backgroundColor: context.accentColor,
+                        textColor: context.onAccentColor,
+                        child: const Icon(Icons.shopping_cart_outlined),
+                      ),
+                      label: AppStrings.cart,
+                    ),
+                    const BottomNavigationBarItem(
+                      icon: Icon(Icons.person_outline_rounded),
+                      activeIcon: Icon(Icons.person_rounded),
+                      label: AppStrings.profile,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A thin line above the bar, and by day a soft shadow that lifts it off the
+/// page.
+class _BarSurface extends StatelessWidget {
+  const _BarSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.cardColor,
+        border: Border(top: BorderSide(color: context.borderColor)),
+        boxShadow: context.isDark ? AppShadows.barDark : AppShadows.barLight,
+      ),
+      child: child,
     );
   }
 }

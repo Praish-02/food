@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Every text style of the app. Outfit for the headings, Inter for the rest.
+/// Every text style of the app, all in Inter:
+/// - main headings 24–28, bold (display)
+/// - section headings 18–20, semibold (headline)
+/// - card titles 15–16, semibold (title)
+/// - descriptions 14, regular (body); buttons 15, semibold
 /// Without a [color], the text takes the colour of the place it is in: dark on
 /// a page, white on a button.
 ///
@@ -10,7 +14,7 @@ class AppTextStyles {
   AppTextStyles._();
 
   // ─── Display ────────────────────────────────────────────────────
-  static TextStyle displayLarge({Color? color}) => GoogleFonts.outfit(
+  static TextStyle displayLarge({Color? color}) => GoogleFonts.inter(
         fontSize: 32,
         fontWeight: FontWeight.w700,
         height: 1.2,
@@ -18,7 +22,7 @@ class AppTextStyles {
         color: color,
       );
 
-  static TextStyle displayMedium({Color? color}) => GoogleFonts.outfit(
+  static TextStyle displayMedium({Color? color}) => GoogleFonts.inter(
         fontSize: 28,
         fontWeight: FontWeight.w700,
         height: 1.25,
@@ -26,16 +30,16 @@ class AppTextStyles {
         color: color,
       );
 
-  static TextStyle displaySmall({Color? color}) => GoogleFonts.outfit(
+  static TextStyle displaySmall({Color? color}) => GoogleFonts.inter(
         fontSize: 24,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         height: 1.3,
         letterSpacing: 0,
         color: color,
       );
 
   // ─── Headline ───────────────────────────────────────────────────
-  static TextStyle headlineLarge({Color? color}) => GoogleFonts.outfit(
+  static TextStyle headlineLarge({Color? color}) => GoogleFonts.inter(
         fontSize: 22,
         fontWeight: FontWeight.w600,
         height: 1.3,
@@ -43,7 +47,7 @@ class AppTextStyles {
         color: color,
       );
 
-  static TextStyle headlineMedium({Color? color}) => GoogleFonts.outfit(
+  static TextStyle headlineMedium({Color? color}) => GoogleFonts.inter(
         fontSize: 20,
         fontWeight: FontWeight.w600,
         height: 1.35,
@@ -51,7 +55,7 @@ class AppTextStyles {
         color: color,
       );
 
-  static TextStyle headlineSmall({Color? color}) => GoogleFonts.outfit(
+  static TextStyle headlineSmall({Color? color}) => GoogleFonts.inter(
         fontSize: 18,
         fontWeight: FontWeight.w600,
         height: 1.4,
@@ -70,7 +74,7 @@ class AppTextStyles {
 
   static TextStyle titleMedium({Color? color}) => GoogleFonts.inter(
         fontSize: 15,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w600,
         height: 1.45,
         letterSpacing: 0,
         color: color,

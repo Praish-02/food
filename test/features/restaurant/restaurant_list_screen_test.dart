@@ -119,6 +119,41 @@ void main() {
     expect(onCard('Plain Place', AppStrings.pureVeg), findsNothing);
   });
 
+  testWidgets('closed is black and white; the tag goes on the photo',
+      (tester) async {
+    onRestaurants = (_) => FakeServer.json({
+          'count': 2,
+          'next': null,
+          'previous': null,
+          'results': [
+            restaurantJson(
+              id: 1,
+              name: 'Closed Place',
+              coverImage: null,
+              isOpen: false,
+            ),
+            {
+              ...restaurantJson(id: 2, name: 'Open Place', coverImage: null),
+              'tag': 'Free delivery',
+            },
+          ],
+        });
+    await tester.pumpApp(server);
+    await openSearch(tester);
+
+    Finder onCard(String name, Finder finder) => find.descendant(
+          of: find.widgetWithText(RestaurantCard, name),
+          matching: finder,
+        );
+    expect(onCard('Closed Place', find.byType(ColorFiltered)), findsOneWidget);
+    expect(onCard('Open Place', find.byType(ColorFiltered)), findsNothing);
+    expect(
+      onCard('Open Place', find.widgetWithText(PhotoRibbon, 'Free delivery')),
+      findsOneWidget,
+    );
+    expect(onCard('Closed Place', find.byType(PhotoRibbon)), findsNothing);
+  });
+
   testWidgets('tapping a restaurant opens it, and back keeps the list',
       (tester) async {
     await tester.pumpApp(server);

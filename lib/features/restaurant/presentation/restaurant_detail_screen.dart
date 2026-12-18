@@ -125,6 +125,8 @@ class _RestaurantPageState extends ConsumerState<_RestaurantPage>
           RestaurantAppBar(
             name: restaurant.name,
             coverImage: restaurant.coverImage,
+            isOpen: restaurant.isOpen,
+            tag: restaurant.tag,
           ),
           SliverToBoxAdapter(
             child: Padding(
@@ -189,6 +191,7 @@ class _RestaurantPageState extends ConsumerState<_RestaurantPage>
       imageUrl: item.image,
       isBestseller: item.isBestseller,
       isAvailable: item.isAvailable,
+      tag: item.tag,
       quantity: ref.watch(cartProvider).quantityOf(item.id),
       onAdd: isOpen ? () => _add(item) : null,
       onRemove: () => ref.read(cartProvider.notifier).removeOne(item),

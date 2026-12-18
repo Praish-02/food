@@ -14,10 +14,12 @@ import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/data/home_data.dart';
 import '../../catalog/data/restaurant_query.dart';
 import '../../notifications/application/offers_providers.dart';
+import '../../notifications/data/offer.dart';
 import 'widgets/category_tile.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_skeleton.dart';
 import 'widgets/horizontal_row.dart';
+import 'widgets/offer_tile.dart';
 import 'widgets/popular_dish_card.dart';
 import 'widgets/recommended_card.dart';
 
@@ -98,6 +100,9 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// The newest offers on Home. The rest are behind "See all" and the bell.
+const _homeOffers = 5;
+
 class _HomeContent extends ConsumerWidget {
   const _HomeContent({required this.data});
 
@@ -116,6 +121,8 @@ class _HomeContent extends ConsumerWidget {
     }
 
     final cart = ref.watch(cartProvider);
+    // From the bell's list. Not there (yet, or at all): no section.
+    final offers = ref.watch(offersProvider).valueOrNull ?? const <Offer>[];
     void openRestaurant(int id) => context.push(AppRoutes.restaurant(id));
     void openList(RestaurantQuery query) =>
         context.go(AppRoutes.restaurantsWith(query));
@@ -137,27 +144,27 @@ class _HomeContent extends ConsumerWidget {
                 ),
             ],
           ),
+        // As wide as the page, one below the other, like the restaurants.
         if (data.popularDishes.isNotEmpty) ...[
           const SectionHeader(title: AppStrings.popularDishes),
-          HorizontalRow(
-            children: [
-              for (final dish in data.popularDishes)
-                PopularDishCard(
-                  dish: dish,
-                  onTap: () => openRestaurant(dish.restaurantId),
-                  quantity: cart.quantityOf(dish.item.id),
-                  onAdd: () => addToCart(
-                    context,
-                    ref,
-                    dish.item,
-                    restaurantId: dish.restaurantId,
-                    restaurantName: dish.restaurantName,
-                  ),
-                  onRemove: () =>
-                      ref.read(cartProvider.notifier).removeOne(dish.item),
+          for (final dish in data.popularDishes)
+            Padding(
+              padding: AppSpacing.cardMarginHorizontal,
+              child: PopularDishCard(
+                dish: dish,
+                onTap: () => openRestaurant(dish.restaurantId),
+                quantity: cart.quantityOf(dish.item.id),
+                onAdd: () => addToCart(
+                  context,
+                  ref,
+                  dish.item,
+                  restaurantId: dish.restaurantId,
+                  restaurantName: dish.restaurantName,
                 ),
-            ],
-          ),
+                onRemove: () =>
+                    ref.read(cartProvider.notifier).removeOne(dish.item),
+              ),
+            ),
         ],
         if (data.recommended.isNotEmpty) ...[
           SectionHeader(
@@ -173,6 +180,25 @@ class _HomeContent extends ConsumerWidget {
                 onTap: () => openRestaurant(restaurant.id),
               ),
             ),
+        ],
+        if (offers.isNotEmpty) ...[
+          SectionHeader(
+            title: AppStrings.offersForYou,
+            actionText: AppStrings.seeAll,
+            onAction: () => context.push(AppRoutes.offers),
+          ),
+          HorizontalRow(
+            children: [
+              for (final offer in offers.take(_homeOffers))
+                OfferTile(
+                  offer: offer,
+                  onTap: () => switch (offer.restaurantId) {
+                    final int id => openRestaurant(id),
+                    null => context.push(AppRoutes.offers),
+                  },
+                ),
+            ],
+          ),
         ],
       ],
     );

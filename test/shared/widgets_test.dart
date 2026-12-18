@@ -50,6 +50,100 @@ void main() {
     });
   });
 
+  group('PrimaryButton', () {
+    var taps = 0;
+    setUp(() => taps = 0);
+
+    Widget button({bool isEnabled = true, bool isLoading = false}) =>
+        PrimaryButton(
+          text: 'Go',
+          isEnabled: isEnabled,
+          isLoading: isLoading,
+          onPressed: () => taps++,
+        );
+
+    Color background(WidgetTester tester) {
+      final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+      return button.style!.backgroundColor!.resolve(
+        {if (button.onPressed == null) WidgetState.disabled},
+      )!;
+    }
+
+    List<BoxShadow>? shadow(WidgetTester tester) {
+      final frame = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.byType(ElevatedButton),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return (frame.decoration! as BoxDecoration).boxShadow;
+    }
+
+    double scale(WidgetTester tester) =>
+        tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale;
+
+    testWidgets('rose, with a soft shadow, and shrinks while pressed',
+        (tester) async {
+      await pump(tester, button());
+      expect(background(tester), AppColors.accentLight);
+      expect(shadow(tester), isNotEmpty);
+
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text('Go')),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(scale(tester), lessThan(1));
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(scale(tester), 1);
+      expect(taps, 1);
+    });
+
+    testWidgets('disabled: grey, flat, and a tap does nothing',
+        (tester) async {
+      await pump(tester, button(isEnabled: false));
+      expect(background(tester), AppColors.disabledLight);
+      expect(shadow(tester), isNull);
+
+      await tester.tap(find.text('Go'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(scale(tester), 1);
+      expect(taps, 0);
+    });
+
+    testWidgets('loading: keeps its colour and shows a spinner',
+        (tester) async {
+      await pump(tester, button(isLoading: true));
+      expect(background(tester), AppColors.accentLight);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Go'), findsNothing);
+
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(taps, 0);
+    });
+  });
+
+  testWidgets('SecondaryButton: a tap works, and not when disabled',
+      (tester) async {
+    var taps = 0;
+    await pump(
+      tester,
+      SecondaryButton(text: 'Back', onPressed: () => taps++),
+    );
+    await tester.tap(find.text('Back'));
+    expect(taps, 1);
+
+    await pump(
+      tester,
+      SecondaryButton(text: 'Back', isEnabled: false, onPressed: () => taps++),
+    );
+    await tester.tap(find.text('Back'));
+    expect(taps, 1);
+  });
+
   group('AppIconButton', () {
     Widget button({int? badgeCount}) => AppIconButton(
           icon: Icons.shopping_cart_outlined,

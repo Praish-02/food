@@ -4,8 +4,9 @@ import '../../../../core/core.dart';
 import '../../../../shared/shared.dart';
 import '../../../catalog/data/menu_item.dart';
 
-/// Card for one dish: a big picture, the name and the restaurant, the price
-/// and a round +. Tapping the card opens its restaurant.
+/// Card for one dish, as wide as the page: a big photo with the dish's tag
+/// from the admin panel, the name and the restaurant, the price and a round +.
+/// Tapping the card opens its restaurant.
 class PopularDishCard extends StatelessWidget {
   const PopularDishCard({
     super.key,
@@ -27,100 +28,94 @@ class PopularDishCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final item = dish.item;
+    final tag = item.tag;
 
-    return SizedBox(
-      width: AppSpacing.dishCardWidth,
-      child: PressableCard(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                AppCachedImage(
-                  imageUrl: item.image,
-                  width: AppSpacing.dishCardWidth,
-                  height: AppSpacing.dishCardImageHeight,
-                ),
-                if (item.isBestseller)
-                  const Positioned(
-                    top: AppSpacing.sm,
-                    left: AppSpacing.sm,
-                    child: AppTag.bestseller(),
-                  ),
-                Positioned(
+    return PressableCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              AppCachedImage(
+                imageUrl: item.image,
+                width: double.infinity,
+                height: AppSpacing.cardImageHeight,
+              ),
+              if (item.isBestseller)
+                const Positioned(
                   top: AppSpacing.sm,
-                  right: AppSpacing.sm,
-                  // A white box, so that the mark shows on every picture.
-                  child: Container(
-                    padding: const EdgeInsets.all(AppSpacing.xs / 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: AppSpacing.borderRadiusXs,
-                    ),
-                    child: VegIndicator(isVeg: item.isVeg),
-                  ),
+                  left: AppSpacing.sm,
+                  child: AppTag.bestseller(),
                 ),
-              ],
-            ),
-            // Expanded + Spacer: the price and + are at the bottom of every
-            // card, also next to a higher one.
-            Expanded(
-              child: Padding(
-                padding: AppSpacing.paddingAllMd,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpacing.xs,
-                  children: [
-                    Text(
-                      item.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleMedium(
-                        color: context.textPrimaryColor,
-                      ),
-                    ),
-                    Text(
-                      dish.restaurantName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodySmall(
-                        color: context.textSecondaryColor,
-                      ),
-                    ),
-                    const Spacer(),
-                    SizedBox(
-                      width: double.infinity,
-                      // Wrap: the button goes below the price when the user
-                      // picked a large font.
-                      child: Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            formatPrice(item.price),
-                            style: AppTextStyles.price(
-                              color: context.priceColor,
-                            ),
-                          ),
-                          if (quantity > 0)
-                            QuantityButton(
-                              quantity: quantity,
-                              compact: true,
-                              onIncrement: onAdd,
-                              onDecrement: onRemove,
-                            )
-                          else
-                            _AddButton(onPressed: onAdd),
-                        ],
-                      ),
-                    ),
-                  ],
+              Positioned(
+                top: AppSpacing.sm,
+                right: AppSpacing.sm,
+                // A white box, so that the mark shows on every picture.
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpacing.xs / 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: AppSpacing.borderRadiusXs,
+                  ),
+                  child: VegIndicator(isVeg: item.isVeg),
                 ),
               ),
+              if (tag != null)
+                Positioned(
+                  left: 0,
+                  right: AppSpacing.xxxl,
+                  bottom: AppSpacing.md,
+                  child: PhotoRibbon(text: tag),
+                ),
+            ],
+          ),
+          Padding(
+            padding: AppSpacing.paddingAllMd,
+            child: Row(
+              spacing: AppSpacing.md,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      Text(
+                        item.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.titleLarge(
+                          color: context.textPrimaryColor,
+                        ),
+                      ),
+                      Text(
+                        dish.restaurantName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodySmall(
+                          color: context.textSecondaryColor,
+                        ),
+                      ),
+                      Text(
+                        formatPrice(item.price),
+                        style: AppTextStyles.price(color: context.priceColor),
+                      ),
+                    ],
+                  ),
+                ),
+                if (quantity > 0)
+                  QuantityButton(
+                    quantity: quantity,
+                    compact: true,
+                    onIncrement: onAdd,
+                    onDecrement: onRemove,
+                  )
+                else
+                  _AddButton(onPressed: onAdd),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

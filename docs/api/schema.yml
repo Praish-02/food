@@ -1230,6 +1230,62 @@ components:
       - is_new_user
       - refresh
       - user
+    Banner:
+      type: object
+      description: |-
+        A slide of the carousel on Home. What a tap opens is in `target`: "none", "restaurant" (its id is in
+        `restaurant`), "category" (its slug is in `category`), "restaurants" (the whole list) or "offers" (the
+        page behind the bell). The app treats a target it doesn't know as "none".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          description: Big letters, for example "50% off on pizzas". Phones show two
+            lines at most.
+        subtitle:
+          type: string
+          readOnly: true
+          description: Optional. One short line under the title.
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+          description: Optional. A wide food photo, about 1200 × 600 pixels. The text
+            goes over its left half, so keep that part calm. Without a photo the banner
+            is rose red.
+        cta_text:
+          type: string
+          readOnly: true
+          title: Button text
+          description: Optional, for example "Order now". Only shown when a tap opens
+            something.
+        target:
+          allOf:
+          - $ref: '#/components/schemas/TargetEnum'
+          readOnly: true
+          title: A tap opens
+        restaurant:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: The id, when the target is "restaurant".
+        category:
+          type: string
+          readOnly: true
+          description: The slug, when the target is "category".
+      required:
+      - category
+      - cta_text
+      - id
+      - image
+      - restaurant
+      - subtitle
+      - target
+      - title
     Category:
       type: object
       properties:
@@ -1338,6 +1394,11 @@ components:
     Home:
       type: object
       properties:
+        banners:
+          type: array
+          items:
+            $ref: '#/components/schemas/Banner'
+          readOnly: true
         categories:
           type: array
           items:
@@ -1354,6 +1415,7 @@ components:
             $ref: '#/components/schemas/PopularDish'
           readOnly: true
       required:
+      - banners
       - categories
       - popular_dishes
       - recommended
@@ -1422,6 +1484,12 @@ components:
           type: boolean
           readOnly: true
           description: Untick for "sold out". The app still shows the dish.
+        tag:
+          type: string
+          nullable: true
+          readOnly: true
+          description: A short line for the photo, for example "Free delivery", set
+            in the admin panel. Null = none.
       required:
       - description
       - id
@@ -1432,6 +1500,7 @@ components:
       - name
       - price
       - section
+      - tag
     MoveOrder:
       type: object
       properties:
@@ -2035,6 +2104,12 @@ components:
           type: boolean
           readOnly: true
           description: Untick for "sold out". The app still shows the dish.
+        tag:
+          type: string
+          nullable: true
+          readOnly: true
+          description: A short line for the photo, for example "Free delivery", set
+            in the admin panel. Null = none.
         restaurant:
           allOf:
           - $ref: '#/components/schemas/RestaurantShort'
@@ -2050,6 +2125,7 @@ components:
       - price
       - restaurant
       - section
+      - tag
     ReasonEnum:
       enum:
       - too_busy
@@ -2149,6 +2225,12 @@ components:
         city:
           type: string
           readOnly: true
+        tag:
+          type: string
+          nullable: true
+          readOnly: true
+          description: A short line for the photo, for example "Free delivery", set
+            in the admin panel. Null = none.
         description:
           type: string
           readOnly: true
@@ -2195,6 +2277,7 @@ components:
       - rating
       - rating_count
       - slug
+      - tag
     RestaurantList:
       type: object
       properties:
@@ -2266,6 +2349,12 @@ components:
         city:
           type: string
           readOnly: true
+        tag:
+          type: string
+          nullable: true
+          readOnly: true
+          description: A short line for the photo, for example "Free delivery", set
+            in the admin panel. Null = none.
       required:
       - area
       - categories
@@ -2284,6 +2373,7 @@ components:
       - rating
       - rating_count
       - slug
+      - tag
     RestaurantShort:
       type: object
       properties:
@@ -2331,6 +2421,20 @@ components:
         * `on_the_way` - On the way
         * `delivered` - Delivered
         * `cancelled` - Cancelled
+    TargetEnum:
+      enum:
+      - none
+      - restaurant
+      - category
+      - restaurants
+      - offers
+      type: string
+      description: |-
+        * `none` - Nothing
+        * `restaurant` - A restaurant
+        * `category` - The restaurants of a category
+        * `restaurants` - All restaurants
+        * `offers` - Offers & news
     Todoserializer:
       type: object
       properties:

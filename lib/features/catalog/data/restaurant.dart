@@ -22,6 +22,7 @@ class RestaurantSummary {
     this.isFeatured = false,
     this.area = '',
     this.city = '',
+    this.tag,
   });
 
   factory RestaurantSummary.fromJson(Map<String, dynamic> json) =>
@@ -46,6 +47,7 @@ class RestaurantSummary {
         isFeatured: json['is_featured'] as bool? ?? false,
         area: json['area'] as String? ?? '',
         city: json['city'] as String? ?? '',
+        tag: json['tag'] as String?,
       );
 
   final int id;
@@ -77,6 +79,10 @@ class RestaurantSummary {
   final bool isFeatured;
   final String area;
   final String city;
+
+  /// A short line for the photo from the admin panel, e.g. "Free delivery".
+  /// Null = none.
+  final String? tag;
 
   /// E.g. "Noodles, Dimsum".
   String get categoryNames =>

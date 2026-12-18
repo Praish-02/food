@@ -47,14 +47,24 @@ extension ContextExtensions on BuildContext {
   Color get backgroundColor =>
       isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
   Color get cardColor => isDark ? AppColors.cardDark : AppColors.cardLight;
+
+  /// Text fields and the search bar: a step above a card at night.
+  Color get surfaceColor =>
+      isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
   Color get textPrimaryColor =>
       isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
   Color get textSecondaryColor =>
       isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
   Color get borderColor =>
       isDark ? AppColors.borderDark : AppColors.borderLight;
+  Color get disabledColor =>
+      isDark ? AppColors.disabledDark : AppColors.disabledLight;
+  Color get onDisabledColor =>
+      isDark ? AppColors.onDisabledDark : AppColors.onDisabledLight;
   List<BoxShadow> get cardShadow =>
       isDark ? AppShadows.cardDark : AppShadows.cardLight;
+  List<BoxShadow> get bannerShadow =>
+      isDark ? AppShadows.bannerDark : AppShadows.bannerLight;
   Color get shimmerBaseColor =>
       isDark ? AppColors.shimmerBaseDark : AppColors.shimmerBase;
   Color get shimmerHighlightColor =>

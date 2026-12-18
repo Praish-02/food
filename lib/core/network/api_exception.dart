@@ -35,8 +35,7 @@ class ApiException implements Exception {
       // For a 401, Django only says something technical about a token.
       message: res.statusCode == 401
           ? AppStrings.loginExpired
-          : _messageFrom(body) ??
-              'Something went wrong (${res.statusCode}).',
+          : _messageFrom(body) ?? _messageFor(res.statusCode),
       statusCode: res.statusCode,
       code: body['code']?.toString(),
       retryAfter: retryAfter is int
@@ -59,6 +58,16 @@ class ApiException implements Exception {
 
   bool get isNetworkError => statusCode == null;
   bool get isUnauthorized => statusCode == 401;
+
+  /// Django, or the host in front of it, has a problem: not the phone.
+  bool get isServerError => (statusCode ?? 0) >= 500;
+
+  /// When Django sent no text of its own, e.g. the host's "Bad Gateway" page.
+  static String _messageFor(int? status) => switch (status) {
+        502 || 503 || 504 => AppStrings.serverUnavailable(status!),
+        final int code when code >= 500 => AppStrings.serverError(code),
+        _ => 'Something went wrong (${status ?? '?'}).',
+      };
 
   static String? _messageFrom(Map<dynamic, dynamic> body) {
     final detail = body['detail'];

@@ -156,7 +156,7 @@ class _ThemeShowcaseState extends State<ThemeShowcase> {
               priceForTwo: '₹400 for two',
               isOpen: false,
               isVeg: true,
-              offerText: '50% OFF up to ₹100',
+              tag: 'Free delivery above ₹199',
               onTap: () {},
             ),
             const SizedBox(height: AppSpacing.xxl),

@@ -5,16 +5,23 @@ import '../../../../shared/shared.dart';
 import 'restaurant_back_button.dart';
 
 /// The cover picture, which becomes a normal app bar with the restaurant's
-/// name while scrolling down. Goes in a CustomScrollView.
+/// name while scrolling down. Goes in a CustomScrollView. Black and white
+/// while the restaurant is closed.
 class RestaurantAppBar extends StatelessWidget {
   const RestaurantAppBar({
     super.key,
     required this.name,
     required this.coverImage,
+    this.isOpen = true,
+    this.tag,
   });
 
   final String name;
   final String? coverImage;
+  final bool isOpen;
+
+  /// The photo tag from the admin panel, e.g. "Free delivery", or null.
+  final String? tag;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +43,10 @@ class RestaurantAppBar extends StatelessWidget {
           background: Stack(
             fit: StackFit.expand,
             children: [
-              AppCachedImage(imageUrl: coverImage),
+              Greyscale(
+                enabled: !isOpen,
+                child: AppCachedImage(imageUrl: coverImage),
+              ),
               // Keeps the phone's clock and battery readable on any picture.
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -47,6 +57,13 @@ class RestaurantAppBar extends StatelessWidget {
                   ),
                 ),
               ),
+              if (tag != null)
+                Positioned(
+                  left: 0,
+                  right: AppSpacing.xxxl,
+                  bottom: AppSpacing.xl,
+                  child: PhotoRibbon(text: tag!),
+                ),
             ],
           ),
         ),

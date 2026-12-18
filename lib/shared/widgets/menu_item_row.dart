@@ -9,6 +9,8 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/formatters.dart';
 import 'app_cached_image.dart';
 import 'app_tag.dart';
+import 'greyscale.dart';
+import 'photo_ribbon.dart';
 import 'quantity_button.dart';
 import 'veg_indicator.dart';
 
@@ -27,6 +29,7 @@ class MenuItemRow extends StatelessWidget {
     this.imageUrl,
     this.isBestseller = false,
     this.isAvailable = true,
+    this.tag,
     this.quantity = 0,
     this.onAdd,
     this.onRemove,
@@ -44,20 +47,15 @@ class MenuItemRow extends StatelessWidget {
   /// False = sold out: the dish is grey and can't be added.
   final bool isAvailable;
 
+  /// The photo tag from the admin panel, e.g. "Chef's special", or null.
+  final String? tag;
+
   /// How many are in the cart.
   final int quantity;
 
   /// Null when adding isn't possible, e.g. because the restaurant is closed.
   final VoidCallback? onAdd;
   final VoidCallback? onRemove;
-
-  /// Takes the colour out of the picture of a sold-out dish.
-  static const _greyscale = ColorFilter.matrix([
-    0.2126, 0.7152, 0.0722, 0, 0, //
-    0.2126, 0.7152, 0.0722, 0, 0, //
-    0.2126, 0.7152, 0.0722, 0, 0, //
-    0, 0, 0, 1, 0, //
-  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -152,6 +150,7 @@ class MenuItemRow extends StatelessWidget {
                   color: AppColors.darkGrey,
                 ),
               if (isBestseller) const AppTag.bestseller(),
+              if (tag != null) PhotoTagLabel(text: tag!),
             ],
           ),
         ],
@@ -172,9 +171,7 @@ class MenuItemRow extends StatelessWidget {
         Positioned.fill(
           child: ClipRRect(
             borderRadius: AppSpacing.borderRadiusMd,
-            child: isAvailable
-                ? picture
-                : ColorFiltered(colorFilter: _greyscale, child: picture),
+            child: Greyscale(enabled: !isAvailable, child: picture),
           ),
         ),
         Positioned(

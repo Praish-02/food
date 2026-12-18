@@ -5,7 +5,8 @@ import '../../../../shared/shared.dart';
 import '../../../catalog/data/restaurant.dart';
 
 /// Low, wide restaurant card: the picture on the left, the text next to it.
-/// The one with the big picture is [RestaurantCard].
+/// The one with the big picture is [RestaurantCard]. The picture of a closed
+/// restaurant is black and white.
 class RecommendedCard extends StatelessWidget {
   const RecommendedCard({
     super.key,
@@ -19,6 +20,7 @@ class RecommendedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final details = AppTextStyles.labelMedium(color: context.textSecondaryColor);
+    final tag = restaurant.tag;
 
     return PressableCard(
       onTap: onTap,
@@ -27,11 +29,14 @@ class RecommendedCard extends StatelessWidget {
         child: Row(
           spacing: AppSpacing.md,
           children: [
-            AppCachedImage(
-              imageUrl: restaurant.coverImage,
-              width: AppSpacing.thumbnailMd,
-              height: AppSpacing.thumbnailMd,
-              borderRadius: AppSpacing.radiusMd,
+            Greyscale(
+              enabled: !restaurant.isOpen,
+              child: AppCachedImage(
+                imageUrl: restaurant.coverImage,
+                width: AppSpacing.thumbnailMd,
+                height: AppSpacing.thumbnailMd,
+                borderRadius: AppSpacing.radiusMd,
+              ),
             ),
             Expanded(
               child: Column(
@@ -70,6 +75,7 @@ class RecommendedCard extends StatelessWidget {
                           label: AppStrings.closed,
                           color: AppColors.darkGrey,
                         ),
+                      if (tag != null) PhotoTagLabel(text: tag),
                     ],
                   ),
                   Wrap(

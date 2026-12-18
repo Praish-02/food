@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes.dart';
 import '../../../../core/core.dart';
 import '../../../addresses/presentation/widgets/deliver_to_button.dart';
 import '../../../auth/application/auth_controller.dart';
+import '../../../catalog/application/catalog_providers.dart';
+import '../../../catalog/data/promo_banner.dart';
+import '../../../catalog/data/restaurant_query.dart';
 import '../../../notifications/application/offers_providers.dart';
+import 'promo_carousel.dart';
 
-/// The top of Home: the address and the bell, the big heading with a picture,
-/// and the search bar. Pink (at night charcoal), fading into the page. Scrolls
-/// away with the rest.
+/// The top of Home: the address and the bell, the banners from the admin
+/// panel, and the search bar. Pink (at night charcoal), fading into the page.
+/// Scrolls away with the rest.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
 
@@ -26,18 +29,61 @@ class HomeHeader extends StatelessWidget {
         ),
       ),
       child: const Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
-          AppSpacing.sm,
-        ),
+        padding: EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.lg,
-          children: [_TopRow(), _Heading(), _SearchBar()],
+          children: [
+            Padding(padding: AppSpacing.paddingHorizontalLg, child: _TopRow()),
+            // The banners go from edge to edge, so that they can be swiped.
+            _Banners(),
+            Padding(
+              padding: AppSpacing.paddingHorizontalLg,
+              child: _SearchBar(),
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+/// The admin's banners. While Home loads, their shape. Without any (or when
+/// Home couldn't be loaded): the app's own welcome card.
+class _Banners extends ConsumerWidget {
+  const _Banners();
+
+  void _open(BuildContext context, PromoBanner banner) {
+    switch (banner.target) {
+      case BannerTarget.restaurant:
+        context.push(AppRoutes.restaurant(banner.restaurantId!));
+      case BannerTarget.category:
+        context.go(
+          AppRoutes.restaurantsWith(
+            RestaurantQuery(categorySlug: banner.categorySlug!),
+          ),
+        );
+      case BannerTarget.restaurants:
+        context.go(AppRoutes.restaurants);
+      case BannerTarget.offers:
+        context.push(AppRoutes.offers);
+      case BannerTarget.none:
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final home = ref.watch(homeProvider);
+    final banners = home.valueOrNull?.banners;
+
+    if (banners == null && !home.hasError) return const PromoCarouselSkeleton();
+    if (banners == null || banners.isEmpty) {
+      return WelcomeBannerCard(onTap: () => context.go(AppRoutes.restaurants));
+    }
+    return PromoCarousel(
+      banners: banners,
+      onOpen: (banner) => _open(context, banner),
     );
   }
 }
@@ -103,66 +149,34 @@ class _OffersBell extends ConsumerWidget {
 
     return Semantics(
       value: hasNew ? AppStrings.newOffers : null,
-      child: IconButton(
-        tooltip: AppStrings.offersAndNews,
-        onPressed: () => context.push(AppRoutes.offers),
-        style: IconButton.styleFrom(
-          backgroundColor: context.cardColor,
-          foregroundColor: context.onHeaderColor,
-        ),
-        icon: Badge(
-          isLabelVisible: hasNew,
-          smallSize: AppSpacing.sm,
-          backgroundColor: context.accentColor,
-          child: const Icon(Icons.notifications_none_rounded),
-        ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // The shadow of the round button (40 wide), which is smaller than
+          // the place to tap.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: context.cardShadow,
+            ),
+            child: const SizedBox.square(dimension: 40),
+          ),
+          IconButton(
+            tooltip: AppStrings.offersAndNews,
+            onPressed: () => context.push(AppRoutes.offers),
+            style: IconButton.styleFrom(
+              backgroundColor: context.cardColor,
+              foregroundColor: context.onHeaderColor,
+            ),
+            icon: Badge(
+              isLabelVisible: hasNew,
+              smallSize: AppSpacing.sm,
+              backgroundColor: context.accentColor,
+              child: const Icon(Icons.notifications_none_rounded),
+            ),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-/// "Delicious Food, Delivered **Fast**", with food on the right that goes
-/// over the edge of the screen.
-class _Heading extends StatelessWidget {
-  const _Heading();
-
-  @override
-  Widget build(BuildContext context) {
-    const title = AppStrings.homeTitle;
-    final lastWord = title.lastIndexOf(' ') + 1;
-
-    return Row(
-      spacing: AppSpacing.sm,
-      children: [
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: title.substring(0, lastWord)),
-                TextSpan(
-                  text: title.substring(lastWord),
-                  style: TextStyle(color: context.accentTextColor),
-                ),
-              ],
-            ),
-            style: AppTextStyles.displayMedium(color: context.onHeaderColor),
-          ),
-        ),
-        SizedBox(
-          width: AppSpacing.homePictureRoom,
-          height: AppSpacing.homePictureSize,
-          child: OverflowBox(
-            maxWidth: AppSpacing.homePictureSize,
-            alignment: Alignment.centerLeft,
-            child: SvgPicture.asset(
-              'assets/images/banner_food.svg',
-              width: AppSpacing.homePictureSize,
-              height: AppSpacing.homePictureSize,
-              excludeFromSemantics: true,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -173,7 +187,15 @@ class _SearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = StadiumBorder(side: BorderSide(color: context.borderColor));
+    // At night a step above the page, with a rose line: part of the theme,
+    // not a white bar.
+    final shape = StadiumBorder(
+      side: BorderSide(
+        color: context.isDark
+            ? context.accentColor.withAlpha(46)
+            : context.borderColor,
+      ),
+    );
 
     return Semantics(
       button: true,
@@ -182,7 +204,7 @@ class _SearchBar extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(shape: shape, shadows: context.cardShadow),
         child: Material(
-          color: context.cardColor,
+          color: context.surfaceColor,
           shape: shape,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
